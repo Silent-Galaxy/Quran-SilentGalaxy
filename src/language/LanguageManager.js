@@ -73,7 +73,10 @@ export class LanguageManager {
             el.textContent = this.t(el.dataset.i18n);
         });
         root.querySelectorAll('[data-i18n-title]').forEach((el) => {
-            el.setAttribute('title', this.t(el.dataset.i18nTitle));
+            const label = this.t(el.dataset.i18nTitle);
+            el.setAttribute('data-tooltip', label);
+            el.setAttribute('aria-label', label);
+            el.removeAttribute('title');
         });
         root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
             el.setAttribute('placeholder', this.t(el.dataset.i18nPlaceholder));

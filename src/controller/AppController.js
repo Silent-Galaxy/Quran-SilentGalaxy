@@ -1,4 +1,4 @@
-import { byId, closeAllPopups, showToast, togglePopup } from '../view/DomHelpers.js';
+import { byId, closeAllPopups, initTooltips, showToast, togglePopup } from '../view/DomHelpers.js';
 
 export class AppController {
     constructor({ stateModel, lang, surahController, playerController, settingsController, drawerView, statsView }) {
@@ -44,7 +44,6 @@ export class AppController {
     }
 
     destroy() {
-        if (!this.usageTimer) return;
         clearInterval(this.usageTimer);
         this.usageTimer = null;
     }
@@ -70,9 +69,8 @@ export class AppController {
             'next-surah-btn': () => this.surahCtrl.navigateSurah(1),
             'last-read-badge': async () => { await this.surahCtrl.resumeLastRead(); const s = this.state.get(); this.playerCtrl.playerView.setCurrentAyahLabel(s.currentAyahsData[s.currentAyahIndex]?.numberInSurah || 1); }
         });
-        ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => {
-            byId(id)?.addEventListener('click', (e) => { if (e.target.id === id) togglePopup(id, false); });
-        });
+        ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => byId(id)?.addEventListener('click', (e) => { if (e.target.id === id) togglePopup(id, false); }));
+        initTooltips();
         this.bindAyahListEvents();
         this.bindPlayerEvents();
         this.bindDrawerEvents();

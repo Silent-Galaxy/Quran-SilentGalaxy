@@ -69,3 +69,60 @@ export async function downloadAudioBatch(items, buildFileName, isCancelled, dela
         await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
 }
+
+export function initTooltips() {
+    if (typeof document === 'undefined' || !document.body || typeof window === 'undefined') return;
+    if (document.body.dataset?.tooltipsBound) return;
+    if (document.body.dataset) document.body.dataset.tooltipsBound = '1';
+
+    const tip = document.createElement('div');
+    tip.id = 'm3-tooltip';
+    tip.className = 'm3-tooltip';
+    tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+
+    let targetEl = null;
+    let timer = null;
+    const hide = () => { clearTimeout(timer); targetEl = null; tip.classList.remove('show'); };
+
+    const place = (el) => {
+        const txt = el.getAttribute('title') || el.dataset?.tooltip;
+        if (!txt) return hide();
+        if (el.hasAttribute('title')) {
+            el.dataset.tooltip = txt;
+            el.setAttribute('aria-label', txt);
+            el.removeAttribute('title');
+        }
+        tip.textContent = txt;
+        tip.classList.add('show');
+        const r = el.getBoundingClientRect();
+        const tw = tip.offsetWidth;
+        const th = tip.offsetHeight;
+        const left = Math.min(window.innerWidth - tw - 8, Math.max(8, r.left + (r.width - tw) / 2));
+        const top = r.top >= th + 14 ? r.top - th - 8 : r.bottom + 8;
+        tip.style.left = `${Math.round(left)}px`;
+        tip.style.top = `${Math.round(top)}px`;
+    };
+
+    const schedule = (el, delay = 140) => {
+        if (!el || el.disabled) return;
+        clearTimeout(timer);
+        targetEl = el;
+        timer = setTimeout(() => { if (targetEl === el) place(el); }, delay);
+    };
+
+    document.addEventListener('pointerover', (e) => {
+        if (e.pointerType === 'touch') return;
+        const el = e.target?.closest?.('[data-tooltip], [title]');
+        if (el && el !== targetEl) schedule(el);
+    });
+    document.addEventListener('pointerout', (e) => {
+        if (targetEl && !targetEl.contains(e.relatedTarget)) hide();
+    });
+    document.addEventListener('focusin', (e) => {
+        if (e.target?.matches?.(':focus-visible')) schedule(e.target.closest('[data-tooltip], [title]'), 80);
+    });
+    document.addEventListener('focusout', hide);
+    document.addEventListener('pointerdown', hide);
+    window.addEventListener('scroll', hide, true);
+}

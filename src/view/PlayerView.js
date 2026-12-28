@@ -16,7 +16,10 @@ export class PlayerView {
     setPlayingState(isPlaying) {
         const btn = byId('play-pause-btn');
         if (!btn) return;
+        const tipText = this.lang.t(isPlaying ? 'pauseTitle' : 'playTitle');
         btn.classList.toggle('is-playing', Boolean(isPlaying));
+        if (btn.dataset) btn.dataset.tooltip = tipText;
+        btn.setAttribute?.('aria-label', tipText);
         btn.innerHTML = isPlaying
             ? '<i class="fa-solid fa-pause"></i>'
             : '<i class="fa-solid fa-play"></i>';
