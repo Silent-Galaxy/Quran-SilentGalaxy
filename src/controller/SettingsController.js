@@ -2,8 +2,9 @@ import { STORAGE_KEYS } from '../model/StorageModel.js';
 import { showToast } from '../view/DomHelpers.js';
 
 export class SettingsController {
-    constructor({ stateModel, settingsView, surahView, playerView, drawerView, statsView, lang, surahController }) {
+    constructor({ stateModel, audioModel, settingsView, surahView, playerView, drawerView, statsView, lang, surahController }) {
         this.state = stateModel;
+        this.audio = audioModel;
         this.settingsView = settingsView;
         this.surahView = surahView;
         this.playerView = playerView;
@@ -61,6 +62,11 @@ export class SettingsController {
     toggleTranslationVisibility(show) {
         this.state.setPreference('showTranslation', STORAGE_KEYS.SHOW_TRANS, show);
         this.surahView.setTranslationVisibility(show);
+    }
+
+    setPlayBismillah(enabled) {
+        this.state.setPreference('playBismillahOnStart', STORAGE_KEYS.PLAY_BISMILLAH, Boolean(enabled));
+        if (!enabled) this.audio?.stopBismillah();
     }
 
     setArabicFont(fontFamily) {

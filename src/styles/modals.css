@@ -121,6 +121,71 @@
 .btn-primary { background: var(--primary); color: var(--on-primary); }
 .btn-primary:hover { opacity: 0.92; background: var(--primary); }
 
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.drawer-header .modal-title { margin-bottom: 0; }
+
+.search-input-wrap {
+    position: relative;
+    margin: 12px 0 8px;
+}
+
+.search-input-wrap .m3-input {
+    margin-top: 0;
+    padding-inline-end: 38px;
+}
+
+.clear-search-btn {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 6px;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: none;
+}
+.clear-search-btn.visible { display: flex; }
+
+.drawer-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.drawer-filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.drawer-filter-btn {
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-variant);
+    color: var(--on-surface-variant);
+    padding: 5px 12px;
+    border-radius: 16px;
+    font-family: var(--font-fa);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.drawer-filter-btn.active {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+}
+
+.drawer-count-badge {
+    font-size: 0.76rem;
+    color: var(--on-surface-variant);
+    font-weight: 600;
+}
+
 @media (max-width: 600px) {
     .ayah-card { padding: 14px; }
     .quick-nav-btn { padding: 6px 10px; font-size: 0.76rem; }

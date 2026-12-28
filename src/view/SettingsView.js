@@ -76,6 +76,10 @@ export class SettingsView {
             <div class="setting-section">
                 <div class="setting-section-title"><i class="fa-solid fa-microphone"></i> <span>${t('qariSection')}</span></div>
                 <select id="qari-select" class="m3-select">${qariOpts}</select>
+                <div class="setting-row" style="margin-top: 8px;">
+                    <span class="setting-label">${t('playBismillahLabel')}</span>
+                    <label class="m3-switch"><input type="checkbox" id="bismillah-toggle"><span class="m3-slider"></span></label>
+                </div>
             </div>
 
             <div class="setting-section">
@@ -125,6 +129,9 @@ export class SettingsView {
 
         const transToggle = byId('trans-toggle');
         if (transToggle) transToggle.checked = Boolean(state.showTranslation);
+
+        const bismillahToggle = byId('bismillah-toggle');
+        if (bismillahToggle) bismillahToggle.checked = Boolean(state.playBismillahOnStart);
 
         this.renderTranslationCheckboxes(state.selectedTranslations);
         this.applyTheme(state.theme);

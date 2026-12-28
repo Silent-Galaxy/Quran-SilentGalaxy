@@ -3,6 +3,7 @@ export class AudioEngineModel {
         this.audio = audioElement;
         this.handlers = handlers;
         this.preloader = typeof Audio !== 'undefined' ? new Audio() : null;
+        this.startupAudio = null;
         this.bindEvents();
     }
 
@@ -52,6 +53,7 @@ export class AudioEngineModel {
 
     async playUrl(url, volume = 1, rate = 1) {
         if (!this.audio || !url) return false;
+        this.stopBismillah();
         this.audio.src = url;
         this.setVolume(volume);
         this.setPlaybackRate(rate);
@@ -85,5 +87,28 @@ export class AudioEngineModel {
         if (!this.preloader || !url) return;
         this.preloader.preload = 'auto';
         this.preloader.src = url;
+    }
+
+    async playBismillah(url, volume = 1, rate = 1) {
+        if (typeof Audio === 'undefined' || !url) return 'error';
+        this.stopBismillah();
+        const audio = new Audio(url);
+        audio.volume = Math.min(1, Math.max(0, Number(volume) || 0));
+        audio.muted = audio.volume === 0;
+        audio.playbackRate = Number(rate) || 1;
+        this.startupAudio = audio;
+        try {
+            await audio.play();
+            return 'playing';
+        } catch (err) {
+            return err?.name === 'NotAllowedError' ? 'blocked' : 'error';
+        }
+    }
+
+    stopBismillah() {
+        if (!this.startupAudio) return;
+        this.startupAudio.pause();
+        this.startupAudio.currentTime = 0;
+        this.startupAudio = null;
     }
 }

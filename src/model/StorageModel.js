@@ -14,6 +14,7 @@ export const STORAGE_KEYS = {
     PLAYBACK_RATE: 'audio-rate',
     BRIGHTNESS: 'screen-brightness',
     AUTO_SCROLL: 'auto-scroll',
+    PLAY_BISMILLAH: 'play-bismillah',
     READ_COUNT: 'read-ayahs-count',
     NETWORK_BYTES: 'used-network-bytes',
     BOOKMARK: 'last-bookmark'

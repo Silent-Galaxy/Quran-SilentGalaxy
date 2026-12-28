@@ -34,12 +34,16 @@ export function formatArabicWithColoredSymbols(text, translator = (k) => k) {
 export function normalizeSearchText(text) {
     if (!text) return '';
     return String(text)
-        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+        .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
+        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[\u200C\u200D\u200E\u200F]/g, ' ')
+        .replace(/[\u0610-\u061A\u0640\u0621\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
         .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
         .replace(/[\u064A\u0649\u0626]/g, '\u06CC')
         .replace(/\u0643/g, '\u06A9')
         .replace(/\u0629/g, '\u0647')
         .replace(/\u0624/g, '\u0648')
+        .replace(/\s+/g, ' ')
         .trim()
         .toLowerCase();
 }

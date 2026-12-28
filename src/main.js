@@ -42,6 +42,7 @@ function createApplication() {
 
     playerController = new PlayerController({
         stateModel,
+        apiModel,
         audioModel,
         playerView,
         surahView,
@@ -52,6 +53,7 @@ function createApplication() {
 
     const settingsController = new SettingsController({
         stateModel,
+        audioModel,
         settingsView,
         surahView,
         playerView,

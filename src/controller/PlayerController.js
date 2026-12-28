@@ -3,8 +3,9 @@ import { STORAGE_KEYS } from '../model/StorageModel.js';
 import { showToast } from '../view/DomHelpers.js';
 
 export class PlayerController {
-    constructor({ stateModel, audioModel, playerView, surahView, statsView, lang, surahController }) {
+    constructor({ stateModel, apiModel, audioModel, playerView, surahView, statsView, lang, surahController }) {
         this.state = stateModel;
+        this.api = apiModel;
         this.audio = audioModel;
         this.playerView = playerView;
         this.surahView = surahView;
@@ -23,6 +24,28 @@ export class PlayerController {
         this.audio.setVolume(st.volume);
         this.audio.setPlaybackRate(st.playbackRate);
         this.playerView.updateVolumeUI(st.volume, this.audio.isMuted());
+    }
+
+    async playStartupBismillah() {
+        const st = this.state.get();
+        if (!st.playBismillahOnStart || !this.api) return;
+        try {
+            const url = await this.api.fetchBismillahAudio(st.qari);
+            if (!this.state.get().playBismillahOnStart || this.audio.hasSource()) return;
+            const status = await this.audio.playBismillah(url, st.volume, st.playbackRate);
+            if (status === 'blocked') {
+                showToast(this.lang.t('toastBismillahPrompt'), 'info', 4000);
+                const resumeOnce = () => {
+                    const cur = this.state.get();
+                    if (cur.playBismillahOnStart && !this.audio.hasSource()) {
+                        this.audio.playBismillah(url, cur.volume, cur.playbackRate);
+                    }
+                };
+                document.addEventListener('pointerdown', resumeOnce, { once: true });
+            }
+        } catch {
+            /* عدم اختلال در بارگذاری اصلی در صورت خطای شبکه */
+        }
     }
 
     async playAyahByIndex(index) {

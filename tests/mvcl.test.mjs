@@ -43,6 +43,11 @@ test('TajweedParserModel escapes XSS and normalizes Arabic/Persian search string
 
     assert.equal(normalizeSearchText('سُورَةُ ٱلْفَاتِحَةِ').includes(normalizeSearchText('فاتحه')), true);
     assert.equal(normalizeSearchText('سُورَةُ ٱلْبَقَرَةِ').includes(normalizeSearchText('بقره')), true);
+    assert.equal(normalizeSearchText('سُورَةُ المَائـِدَةِ').includes(normalizeSearchText('مائده')), true);
+    assert.equal(normalizeSearchText('سُورَةُ آلِ عِمۡرَانَ').includes(normalizeSearchText('آل عمران')), true);
+    assert.equal(normalizeSearchText('سُورَةُ الشُّورَىٰ').includes(normalizeSearchText('شوری')), true);
+    assert.equal(normalizeSearchText('۳۶'), '36');
+    assert.equal(normalizeSearchText('بنی‌اسرائیل'), normalizeSearchText('بنی اسراییل'));
 });
 
 test('AppStateModel hydrates defaults, persists preferences, and resets cleanly', () => {
@@ -50,6 +55,7 @@ test('AppStateModel hydrates defaults, persists preferences, and resets cleanly'
     const model = new AppStateModel(storage);
 
     assert.equal(model.get().theme, 'dark');
+    assert.equal(model.get().playBismillahOnStart, true);
     model.saveBookmark(2, 255);
     assert.deepEqual(model.get().lastReadBookmark, { surah: 2, ayah: 255 });
 
@@ -97,4 +103,21 @@ test('QuranApiModel parses editions and serves subsequent calls from memory cach
     assert.equal(first.fromCache, false);
     assert.equal(second.fromCache, true);
     assert.equal(second.ayahs[0].translations[0].text, 'به نام خدا');
+});
+
+test('QuranApiModel fetches and caches Bismillah audio per Qari', async () => {
+    let calls = 0;
+    const mockFetch = async () => {
+        calls += 1;
+        return {
+            ok: true,
+            json: async () => ({ data: { audio: 'https://example.com/bismillah.mp3' } })
+        };
+    };
+    const api = new QuranApiModel(mockFetch);
+    const first = await api.fetchBismillahAudio('ar.alafasy');
+    const second = await api.fetchBismillahAudio('ar.alafasy');
+    assert.equal(calls, 1);
+    assert.equal(first, 'https://example.com/bismillah.mp3');
+    assert.equal(second, first);
 });

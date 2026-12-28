@@ -7,6 +7,7 @@ export class DrawerView {
     }
 
     renderSurahList(surahs, currentSurah) {
+        this.updateCountBadge(surahs.length);
         const list = byId('surah-list-container');
         if (!list) return;
 
@@ -61,5 +62,23 @@ export class DrawerView {
                 activeElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         }, 120);
+    }
+
+    setFilterState(filterType) {
+        document.querySelectorAll('.drawer-filter-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.revelationFilter === filterType);
+        });
+    }
+
+    setSearchClearVisible(visible) {
+        const clearBtn = byId('clear-surah-search');
+        if (clearBtn) clearBtn.classList.toggle('visible', Boolean(visible));
+    }
+
+    updateCountBadge(count) {
+        const badge = byId('drawer-surah-count');
+        if (badge) {
+            badge.textContent = `${this.lang.formatNumber(count)} ${this.lang.t('unitSurah')}`;
+        }
     }
 }

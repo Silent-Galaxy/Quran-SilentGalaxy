@@ -1,3 +1,5 @@
+import { SURAH_SEARCH_ALIASES } from '../model/ConfigModel.js';
+import { STORAGE_KEYS } from '../model/StorageModel.js';
 import { STORAGE_KEYS } from '../model/StorageModel.js';
 import { normalizeSearchText } from '../model/TajweedParserModel.js';
 import { byId, showToast } from '../view/DomHelpers.js';
@@ -79,18 +81,33 @@ export class SurahController {
         return Promise.resolve(false);
     }
 
-    filterSurahs(query) {
+    setRevelationFilter(filterType, currentQuery = '') {
+        this.state.setState({ surahRevelationFilter: filterType });
+        this.drawerView.setFilterState(filterType);
+        this.filterSurahs(currentQuery);
+    }
+
+    filterSurahs(query = '') {
         const st = this.state.get();
-        const normalizedQuery = normalizeSearchText(query);
-        const filtered = !normalizedQuery
-            ? st.surahsMeta
-            : st.surahsMeta.filter((s) => {
-                const arNorm = normalizeSearchText(s.name);
-                const enNorm = normalizeSearchText(s.englishName);
-                return arNorm.includes(normalizedQuery)
-                    || enNorm.includes(normalizedQuery)
-                    || String(s.number) === normalizedQuery;
-            });
+        const rawNorm = normalizeSearchText(query).replace(/^سوره\s+/, '');
+        const compactQuery = rawNorm.replaceAll(' ', '');
+        this.drawerView.setSearchClearVisible(Boolean(query.trim()));
+
+        const filtered = st.surahsMeta.filter((s) => {
+            if (st.surahRevelationFilter !== 'all' && s.revelationType !== st.surahRevelationFilter) {
+                return false;
+            }
+            if (!rawNorm) return true;
+            if (String(s.number) === rawNorm) return true;
+
+            const haystack = normalizeSearchText([
+                s.name,
+                SURAH_SEARCH_ALIASES[s.number] || '',
+                s.englishName,
+                s.englishNameTranslation || ''
+            ].join(' '));
+            return haystack.includes(rawNorm) || haystack.replaceAll(' ', '').includes(compactQuery);
+        });
         this.drawerView.renderSurahList(filtered, st.currentSurah);
     }
 

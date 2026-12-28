@@ -16,6 +16,7 @@ export class AppStateModel {
         return {
             currentSurah: this.storage.getNumber(STORAGE_KEYS.LAST_SURAH, d.currentSurah),
             currentAyahIndex: 0,
+            surahRevelationFilter: 'all',
             surahsMeta: [],
             currentAyahsData: [],
             currentSurahMeta: null,
@@ -33,6 +34,7 @@ export class AppStateModel {
             playbackRate: this.storage.getNumber(STORAGE_KEYS.PLAYBACK_RATE, d.playbackRate),
             brightness: this.storage.getNumber(STORAGE_KEYS.BRIGHTNESS, d.brightness),
             autoScroll: this.storage.getBoolean(STORAGE_KEYS.AUTO_SCROLL, d.autoScroll),
+            playBismillahOnStart: this.storage.getBoolean(STORAGE_KEYS.PLAY_BISMILLAH, d.playBismillahOnStart),
             totalAyahsRead: this.storage.getNumber(STORAGE_KEYS.READ_COUNT, 0),
             downloadedBytes: this.storage.getNumber(STORAGE_KEYS.NETWORK_BYTES, 0),
             appUsageSeconds: 0,
@@ -101,5 +103,6 @@ export class AppStateModel {
         this.setPreference('playbackRate', STORAGE_KEYS.PLAYBACK_RATE, d.playbackRate);
         this.setPreference('playMode', STORAGE_KEYS.PLAY_MODE, d.playMode);
         this.setPreference('autoScroll', STORAGE_KEYS.AUTO_SCROLL, d.autoScroll);
+        this.setPreference('playBismillahOnStart', STORAGE_KEYS.PLAY_BISMILLAH, d.playBismillahOnStart);
     }
 }

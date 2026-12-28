@@ -20,6 +20,7 @@ export class AppController {
         this.bindGlobalEvents();
         this.startUsageTracker();
 
+        this.playerCtrl.playStartupBismillah();
         await this.surahCtrl.loadSurahsMeta();
         await this.surahCtrl.loadSurah(this.state.get().currentSurah, 0);
         this.playerCtrl.playerView.setCurrentAyahLabel(
@@ -39,14 +40,9 @@ export class AppController {
         const isOpen = togglePopup(id);
         if (id === 'surah-drawer' && isOpen) {
             const searchInput = byId('surah-search');
-            const query = searchInput?.value || '';
-            if (query) {
-                this.surahCtrl.filterSurahs(query);
-            } else {
-                const st = this.state.get();
-                this.drawerView.renderSurahList(st.surahsMeta, st.currentSurah);
-            }
+            this.surahCtrl.filterSurahs(searchInput?.value || '');
             this.drawerView.scrollToActiveSurah();
+            setTimeout(() => searchInput?.focus(), 140);
         }
     }
 
@@ -79,17 +75,12 @@ export class AppController {
             if (!btn) return;
             const index = Number(btn.dataset.index);
             const action = btn.dataset.action;
-
-            if (action === 'play-ayah') {
-                this.playerCtrl.playAyahByIndex(index);
-            } else if (action === 'copy-ayah') {
-                this.surahCtrl.copyAyah(index);
-            } else if (action === 'download-ayah') {
+            if (action === 'play-ayah') this.playerCtrl.playAyahByIndex(index);
+            else if (action === 'copy-ayah') this.surahCtrl.copyAyah(index);
+            else if (action === 'download-ayah') {
                 const st = this.state.get();
                 const ayah = st.currentAyahsData[index];
-                if (ayah) {
-                    this.playerCtrl.downloadAyahAudio(ayah.audio, `Surah_${st.currentSurah}_Ayah_${ayah.numberInSurah}`);
-                }
+                if (ayah) this.playerCtrl.downloadAyahAudio(ayah.audio, `Surah_${st.currentSurah}_Ayah_${ayah.numberInSurah}`);
             }
         });
     }
@@ -110,12 +101,22 @@ export class AppController {
     }
 
     bindDrawerEvents() {
-        byId('surah-search')?.addEventListener('input', (e) => this.surahCtrl.filterSurahs(e.target.value));
+        const searchEl = byId('surah-search');
+        searchEl?.addEventListener('input', (e) => this.surahCtrl.filterSurahs(e.target.value));
+        byId('close-drawer-btn')?.addEventListener('click', () => togglePopup('surah-drawer', false));
+        byId('clear-surah-search')?.addEventListener('click', () => {
+            if (searchEl) searchEl.value = '';
+            this.surahCtrl.filterSurahs('');
+            searchEl?.focus();
+        });
+        document.querySelector('.drawer-filter-chips')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.drawer-filter-btn[data-revelation-filter]');
+            if (btn) this.surahCtrl.setRevelationFilter(btn.dataset.revelationFilter, searchEl?.value || '');
+        });
         byId('surah-list-container')?.addEventListener('click', (e) => {
             const item = e.target.closest('[data-surah-number]');
             if (!item) return;
-            const surahNumber = Number(item.dataset.surahNumber);
-            this.surahCtrl.loadSurah(surahNumber, 0);
+            this.surahCtrl.loadSurah(Number(item.dataset.surahNumber), 0);
             togglePopup('surah-drawer', false);
         });
     }
@@ -131,6 +132,7 @@ export class AppController {
             else if (t.id === 'arabic-font-select') this.settingsCtrl.setArabicFont(t.value);
             else if (t.id === 'trans-font-select') this.settingsCtrl.setTransFont(t.value);
             else if (t.id === 'qari-select') this.settingsCtrl.setQari(t.value);
+            else if (t.id === 'bismillah-toggle') this.settingsCtrl.setPlayBismillah(t.checked);
             else if (t.closest('#translations-checkbox-list') && t.type === 'checkbox') {
                 this.settingsCtrl.toggleTranslation(t.value, t.checked);
             }

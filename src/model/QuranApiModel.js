@@ -5,6 +5,7 @@ export class QuranApiModel {
         this.fetchFn = fetchFn || ((...args) => fetch(...args));
         this.surahsListCache = null;
         this.surahCache = new Map();
+        this.bismillahCache = new Map();
         this.activeController = null;
     }
 
@@ -25,6 +26,18 @@ export class QuranApiModel {
         this.surahsListCache = payload.data || [];
 
         return { surahs: this.surahsListCache, bytes, fromCache: false };
+    }
+
+    async fetchBismillahAudio(qari) {
+        if (this.bismillahCache.has(qari)) {
+            return this.bismillahCache.get(qari);
+        }
+        const res = await this.fetchFn(`${API_BASE_URL}/ayah/1/${qari}`);
+        if (!res.ok) throw new Error(`HTTP_${res.status}`);
+        const payload = await res.json();
+        const audioUrl = payload?.data?.audio || '';
+        if (audioUrl) this.bismillahCache.set(qari, audioUrl);
+        return audioUrl;
     }
 
     buildCacheKey(surahId, translations, qari) {

@@ -133,8 +133,26 @@
 
     <aside class="drawer" id="surah-drawer" role="dialog" aria-modal="true" aria-hidden="true">
         <div class="drawer-body">
-            <h3 class="modal-title"><i class="fa-solid fa-book-quran"></i> <span data-i18n="surahDrawerTitle">فهرست سوره‌های قرآن</span></h3>
-            <input type="text" id="surah-search" class="m3-input" style="margin: 12px 0;" data-i18n-placeholder="searchPlaceholder" placeholder="جستجوی نام یا شماره سوره...">
+            <div class="drawer-header">
+                <h3 class="modal-title"><i class="fa-solid fa-book-quran"></i> <span data-i18n="surahDrawerTitle">فهرست سوره‌های قرآن</span></h3>
+                <button class="icon-btn" id="close-drawer-btn" type="button" data-i18n-title="closeDrawerTitle" title="بستن فهرست">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="search-input-wrap">
+                <input type="text" id="surah-search" class="m3-input" data-i18n-placeholder="searchPlaceholder" placeholder="جستجو با نام فارسی، لقب (مثلاً توحید، یاسین) یا شماره...">
+                <button class="icon-btn clear-search-btn" id="clear-surah-search" type="button" data-i18n-title="clearSearchTitle" title="پاک کردن جستجو">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+            <div class="drawer-filter-row">
+                <div class="drawer-filter-chips">
+                    <button class="drawer-filter-btn active" type="button" data-revelation-filter="all" data-i18n="filterAll">همه</button>
+                    <button class="drawer-filter-btn" type="button" data-revelation-filter="Meccan" data-i18n="meccan">مکی</button>
+                    <button class="drawer-filter-btn" type="button" data-revelation-filter="Medinan" data-i18n="medinan">مدنی</button>
+                </div>
+                <span class="drawer-count-badge" id="drawer-surah-count">۱۱۴ سوره</span>
+            </div>
             <div id="surah-list-container"></div>
         </div>
     </aside>
