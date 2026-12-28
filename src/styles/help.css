@@ -42,8 +42,11 @@
 .legend-glyph.mark-lazim, .legend-glyph.mark-mamnoo, .legend-glyph.mark-waqf-qif,
 .legend-glyph.mark-waqf-wasl, .legend-glyph.mark-waqf-jaiz, .legend-glyph.mark-muanaqah,
 .legend-glyph.mark-saktah { padding-top: 0.52em; line-height: 1; }
-.m3-preview-ar .quran-mark:not(.mark-sajdah):not(.mark-hizb):not(.mark-ayah) {
+body[data-marks-mode="vivid"].marks-glow .quran-mark:not(.mark-ayah):not(.mark-sajdah):not(.mark-hizb):not(.mark-silah) {
     height: 1.15em; padding-top: 0.48em; line-height: 1; vertical-align: middle;
+}
+body[data-marks-mode="vivid"].marks-glow .quran-mark.mark-silah {
+    height: 1.15em; line-height: 1; vertical-align: middle;
 }
 .marks-guide-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 2px; }
 
