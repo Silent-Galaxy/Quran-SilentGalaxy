@@ -17,6 +17,11 @@ export const STORAGE_KEYS = {
     PLAY_BISMILLAH: 'play-bismillah',
     RESUME_ON_START: 'resume-on-start',
     TRACK_LAST_READ: 'track-last-read',
+    MARKS_MODE: 'marks-mode',
+    MARKS_SCALE: 'marks-scale',
+    MARKS_GLOW: 'marks-glow',
+    MARKS_LEGEND: 'marks-legend',
+    MARK_COLORS: 'mark-colors',
     READ_COUNT: 'read-ayahs-count',
     NETWORK_BYTES: 'used-network-bytes',
     BOOKMARK: 'last-bookmark'

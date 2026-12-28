@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES } from '../model/ConfigModel.js';
+import { DEFAULT_MARK_COLORS, DEFAULT_PREFERENCES } from '../model/ConfigModel.js';
 import { STORAGE_KEYS } from '../model/StorageModel.js';
 import { showToast } from '../view/DomHelpers.js';
 
@@ -107,6 +107,42 @@ export class SettingsController {
         this.settingsView.syncAutoScroll(val);
     }
 
+    setMarksMode(mode) {
+        this.state.setPreference('marksMode', STORAGE_KEYS.MARKS_MODE, mode);
+        const st = this.state.get();
+        this.settingsView.applyQuranMarks(st);
+        this.surahView.renderMarksLegend(st.showMarksLegend, mode);
+    }
+
+    setMarksScale(scale) {
+        this.state.setPreference('marksScale', STORAGE_KEYS.MARKS_SCALE, Number(scale) || 1.1);
+        this.settingsView.applyQuranMarks(this.state.get());
+    }
+
+    setMarksGlow(enabled) {
+        this.state.setPreference('marksGlow', STORAGE_KEYS.MARKS_GLOW, Boolean(enabled));
+        this.settingsView.applyQuranMarks(this.state.get());
+    }
+
+    setMarksLegend(enabled) {
+        const val = Boolean(enabled);
+        this.state.setPreference('showMarksLegend', STORAGE_KEYS.MARKS_LEGEND, val);
+        this.surahView.renderMarksLegend(val, this.state.get().marksMode);
+        const toggle = document.getElementById('marks-legend-toggle');
+        if (toggle) toggle.checked = val;
+    }
+
+    setMarkColor(key, hex) {
+        const next = { ...this.state.get().markColors, [key]: hex };
+        this.state.setPreference('markColors', STORAGE_KEYS.MARK_COLORS, next, true);
+        this.settingsView.applyQuranMarks(this.state.get());
+    }
+
+    resetMarkColors() {
+        this.state.setPreference('markColors', STORAGE_KEYS.MARK_COLORS, { ...DEFAULT_MARK_COLORS }, true);
+        this.settingsView.applyQuranMarks(this.state.get());
+    }
+
     setArabicFont(fontFamily) {
         this.state.setPreference('arabicFont', STORAGE_KEYS.AR_FONT, fontFamily);
         this.settingsView.applyTypography(this.state.get());
@@ -151,6 +187,7 @@ export class SettingsController {
         const st = this.state.get();
         this.settingsView.syncInputs(st);
         this.surahView.setTranslationVisibility(st.showTranslation);
+        this.surahView.renderMarksLegend(st.showMarksLegend, st.marksMode);
         playerController.init();
         this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex);
         showToast(this.lang.t('toastResetDone'), 'success');

@@ -67,9 +67,14 @@ export class AppController {
             'settings-open-btn': () => this.openPopup('settings-modal'),
             'prev-surah-btn': () => this.surahCtrl.navigateSurah(-1),
             'next-surah-btn': () => this.surahCtrl.navigateSurah(1),
+            'scroll-top-btn': () => this.surahCtrl.surahView.scrollPageTo('top'),
+            'scroll-bottom-btn': () => this.surahCtrl.surahView.scrollPageTo('bottom'),
+            'scroll-ayah-btn': () => this.surahCtrl.surahView.highlightAyah(this.state.get().currentAyahIndex, true),
             'last-read-badge': async () => { await this.surahCtrl.resumeLastRead(); const s = this.state.get(); this.playerCtrl.playerView.setCurrentAyahLabel(s.currentAyahsData[s.currentAyahIndex]?.numberInSurah || 1); }
         });
         ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => byId(id)?.addEventListener('click', (e) => { if (e.target.id === id) togglePopup(id, false); }));
+        byId('marks-legend-bar')?.addEventListener('click', (e) => { if (e.target.closest('#close-marks-legend-btn')) this.settingsCtrl.setMarksLegend(false); });
+        this.surahCtrl.surahView.initScrollTracker();
         initTooltips();
         this.bindAyahListEvents();
         this.bindPlayerEvents();
@@ -84,11 +89,11 @@ export class AppController {
             const btn = e.target.closest('[data-action]');
             if (!btn) return;
             const idx = Number(btn.dataset.index);
-            const { action } = btn.dataset;
-            if (action === 'play-ayah') return this.playerCtrl.playAyahByIndex(idx);
-            if (action === 'copy-ayah') return this.surahCtrl.copyAyah(idx);
+            const act = btn.dataset.action;
+            if (act === 'play-ayah') return this.playerCtrl.playAyahByIndex(idx);
+            if (act === 'copy-ayah') return this.surahCtrl.copyAyah(idx);
             const st = this.state.get();
-            const ayah = action === 'download-ayah' && st.currentAyahsData[idx];
+            const ayah = act === 'download-ayah' && st.currentAyahsData[idx];
             if (ayah) this.playerCtrl.downloadAyahAudio(ayah.audio, `Surah_${st.currentSurah}_Ayah_${ayah.numberInSurah}`);
         });
     }
@@ -96,20 +101,14 @@ export class AppController {
     bindPlayerEvents() {
         ['single', 'surah', 'khatm'].forEach((m) => byId(`mode-${m}`)?.addEventListener('click', () => this.playerCtrl.setPlayMode(m)));
         this.bindClicks({
-            'playback-rate-btn': () => this.playerCtrl.cyclePlaybackRate(),
-            'mute-btn': () => this.playerCtrl.toggleMute(),
-            'stop-audio-btn': () => this.playerCtrl.stop(),
-            'play-pause-btn': () => this.playerCtrl.togglePlayPause(),
-            'prev-ayah-btn': () => this.playerCtrl.playPrev(),
-            'next-ayah-btn': () => this.playerCtrl.playNext(),
+            'playback-rate-btn': () => this.playerCtrl.cyclePlaybackRate(), 'mute-btn': () => this.playerCtrl.toggleMute(),
+            'stop-audio-btn': () => this.playerCtrl.stop(), 'play-pause-btn': () => this.playerCtrl.togglePlayPause(),
+            'prev-ayah-btn': () => this.playerCtrl.playPrev(), 'next-ayah-btn': () => this.playerCtrl.playNext(),
             'download-surah-btn': () => this.playerCtrl.downloadFullSurahAudio(),
             'auto-scroll-btn': () => this.settingsCtrl.setAutoScroll(!this.state.get().autoScroll)
         });
         byId('volume-slider')?.addEventListener('input', (e) => this.playerCtrl.setVolume(e.target.value));
-        byId('player-progress-track')?.addEventListener('click', (e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            if (r.width > 0) this.playerCtrl.seekToRatio((e.clientX - r.left) / r.width);
-        });
+        byId('player-progress-track')?.addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); if (r.width > 0) this.playerCtrl.seekToRatio((e.clientX - r.left) / r.width); });
     }
 
     bindDrawerEvents() {
@@ -125,9 +124,7 @@ export class AppController {
         });
         byId('surah-list-container')?.addEventListener('click', (e) => {
             const item = e.target.closest('[data-surah-number]');
-            if (!item) return;
-            this.surahCtrl.loadSurah(Number(item.dataset.surahNumber), 0);
-            togglePopup('surah-drawer', false);
+            if (item) { this.surahCtrl.loadSurah(Number(item.dataset.surahNumber), 0); togglePopup('surah-drawer', false); }
         });
     }
 
@@ -135,25 +132,21 @@ export class AppController {
         const body = byId('settings-modal-body');
         if (!body) return;
         const onChange = {
-            'ui-lang-select': (t) => this.settingsCtrl.setUiLanguage(t.value),
-            'trans-toggle': (t) => this.settingsCtrl.toggleTranslationVisibility(t.checked),
-            'arabic-font-select': (t) => this.settingsCtrl.setArabicFont(t.value),
-            'trans-font-select': (t) => this.settingsCtrl.setTransFont(t.value),
-            'qari-select': (t) => this.settingsCtrl.setQari(t.value),
-            'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
-            'resume-on-start-toggle': (t) => this.settingsCtrl.setResumeOnStart(t.checked),
-            'track-reading-toggle': (t) => this.settingsCtrl.setTrackLastRead(t.checked),
-            'auto-scroll-toggle': (t) => this.settingsCtrl.setAutoScroll(t.checked)
+            'ui-lang-select': (t) => this.settingsCtrl.setUiLanguage(t.value), 'trans-toggle': (t) => this.settingsCtrl.toggleTranslationVisibility(t.checked),
+            'arabic-font-select': (t) => this.settingsCtrl.setArabicFont(t.value), 'trans-font-select': (t) => this.settingsCtrl.setTransFont(t.value),
+            'qari-select': (t) => this.settingsCtrl.setQari(t.value), 'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
+            'resume-on-start-toggle': (t) => this.settingsCtrl.setResumeOnStart(t.checked), 'track-reading-toggle': (t) => this.settingsCtrl.setTrackLastRead(t.checked),
+            'auto-scroll-toggle': (t) => this.settingsCtrl.setAutoScroll(t.checked), 'marks-glow-toggle': (t) => this.settingsCtrl.setMarksGlow(t.checked),
+            'marks-legend-toggle': (t) => this.settingsCtrl.setMarksLegend(t.checked)
         };
         const onInput = {
-            'ar-size-slider': (t) => this.settingsCtrl.setFontSize('ar', t.value),
-            'trans-size-slider': (t) => this.settingsCtrl.setFontSize('trans', t.value),
-            'brightness-slider': (t) => this.settingsCtrl.setBrightness(t.value),
-            'trans-search-input': (t) => this.settingsCtrl.filterTranslations(t.value)
+            'ar-size-slider': (t) => this.settingsCtrl.setFontSize('ar', t.value), 'trans-size-slider': (t) => this.settingsCtrl.setFontSize('trans', t.value),
+            'brightness-slider': (t) => this.settingsCtrl.setBrightness(t.value), 'trans-search-input': (t) => this.settingsCtrl.filterTranslations(t.value),
+            'marks-scale-slider': (t) => this.settingsCtrl.setMarksScale(t.value)
         };
         body.addEventListener('change', ({ target: t }) => (t.closest('#translations-checkbox-list') && t.type === 'checkbox'
             ? this.settingsCtrl.toggleTranslation(t.value, t.checked) : onChange[t.id]?.(t)));
-        body.addEventListener('input', ({ target: t }) => onInput[t.id]?.(t));
+        body.addEventListener('input', ({ target: t }) => (t.dataset.markColor ? this.settingsCtrl.setMarkColor(t.dataset.markColor, t.value) : onInput[t.id]?.(t)));
         body.addEventListener('click', (e) => this.handleSettingsClick(e));
     }
 
@@ -162,12 +155,11 @@ export class AppController {
         if (tab) return this.settingsCtrl.setSettingsTab(tab.dataset.settingsTab);
         const chip = e.target.closest('[data-trans-lang]');
         if (chip) return this.settingsCtrl.setTranslationLangFilter(chip.dataset.transLang);
-        if (e.target.closest('#clear-trans-search')) {
-            const el = byId('trans-search-input');
-            if (el) { el.value = ''; el.focus(); }
-            return this.settingsCtrl.filterTranslations('');
-        }
+        const markMode = e.target.closest('[data-marks-mode]');
+        if (markMode) return this.settingsCtrl.setMarksMode(markMode.dataset.marksMode);
+        if (e.target.closest('#clear-trans-search')) { const el = byId('trans-search-input'); if (el) { el.value = ''; el.focus(); } return this.settingsCtrl.filterTranslations(''); }
         if (e.target.closest('#reset-trans-default-btn')) return this.settingsCtrl.resetDefaultTranslation();
+        if (e.target.closest('#reset-mark-colors-btn')) return this.settingsCtrl.resetMarkColors();
         const swatch = e.target.closest('.swatch[data-theme-value]');
         if (swatch) return this.settingsCtrl.setTheme(swatch.dataset.themeValue);
         if (e.target.closest('#reset-factory-btn')) return this.settingsCtrl.resetFactory(this.playerCtrl);

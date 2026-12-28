@@ -25,6 +25,20 @@ export function buildSettingsShellHtml(t, opts) {
         <button class="drawer-filter-btn ${transLangFilter === c.id ? 'active' : ''}"
             type="button" data-trans-lang="${c.id}">${t(c.key)}</button>`).join('');
 
+    const markModes = [
+        { id: 'vivid', key: 'marksModeVivid' },
+        { id: 'classic', key: 'marksModeClassic' },
+        { id: 'normal', key: 'marksModeNormal' },
+        { id: 'hidden', key: 'marksModeHidden' }
+    ].map((m) => `<button class="marks-mode-btn" type="button" data-marks-mode="${m.id}">${t(m.key)}</button>`).join('');
+
+    const markColors = [
+        { id: 'waqf', key: 'colorWaqf' },
+        { id: 'lazim', key: 'colorLazim' },
+        { id: 'mamnoo', key: 'colorMamnoo' },
+        { id: 'special', key: 'colorSpecial' }
+    ].map((c) => `<label class="mark-color-chip"><span>${t(c.key)}</span><input type="color" data-mark-color="${c.id}"></label>`).join('');
+
     return `
         <div class="modal-header-bar">
             <h3 class="modal-title"><i class="fa-solid fa-sliders"></i> <span>${t('settingsTitle')}</span></h3>
@@ -117,6 +131,33 @@ export function buildSettingsShellHtml(t, opts) {
                 <div class="range-wrapper">
                     <div class="range-header"><span>${t('transSizeLabel')}</span><span id="trans-font-val">16px</span></div>
                     <input type="range" id="trans-size-slider" min="12" max="28" value="16">
+                </div>
+            </div>
+
+            <div class="setting-section">
+                <div class="setting-section-title"><i class="fa-solid fa-highlighter"></i> <span>${t('marksSection')}</span></div>
+                <label class="setting-label">${t('marksModeLabel')}</label>
+                <div class="marks-mode-group">${markModes}</div>
+                <div id="marks-custom-body" class="trans-section-body">
+                    <div class="range-wrapper">
+                        <div class="range-header"><span>${t('marksScaleLabel')}</span><span id="marks-scale-val">110%</span></div>
+                        <input type="range" id="marks-scale-slider" min="0.8" max="1.5" step="0.05" value="1.1">
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">${t('marksGlowLabel')}</span>
+                        <label class="m3-switch"><input type="checkbox" id="marks-glow-toggle"><span class="m3-slider"></span></label>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">${t('marksLegendLabel')}</span>
+                        <label class="m3-switch"><input type="checkbox" id="marks-legend-toggle"><span class="m3-slider"></span></label>
+                    </div>
+                    <div id="marks-colors-wrap">
+                        <div class="marks-colors-head">
+                            <span class="setting-label">${t('marksColorsLabel')}</span>
+                            <button class="trans-reset-btn" id="reset-mark-colors-btn" type="button">${t('resetMarkColorsBtn')}</button>
+                        </div>
+                        <div class="marks-color-grid">${markColors}</div>
+                    </div>
                 </div>
             </div>
         </div>

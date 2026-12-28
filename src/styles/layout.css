@@ -7,17 +7,71 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px;
+    gap: 8px;
+    padding: 10px 16px 12px;
     backdrop-filter: blur(12px);
 }
 
 .header-title {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 700;
     display: flex;
     align-items: center;
     gap: 8px;
     color: var(--primary);
+    min-width: 0;
+}
+#header-surah-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.header-scroll-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--surface-variant);
+    border: 1px solid var(--outline-variant);
+    border-radius: 20px;
+    padding: 2px 6px;
+    flex-shrink: 0;
+}
+.scroll-pill-btn { width: 28px; height: 28px; font-size: 0.82rem; }
+.scroll-pill-btn:disabled { opacity: 0.35; cursor: default; }
+.scroll-pct-btn {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-family: var(--font-fa);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 12px;
+    cursor: pointer;
+    min-width: 40px;
+    transition: background 0.2s;
+}
+.scroll-pct-btn:hover { background: var(--active-ayah-bg); }
+
+.reading-progress-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+    cursor: pointer;
+    direction: ltr;
+    transition: height 0.15s ease, background 0.15s ease;
+}
+.reading-progress-track:hover { height: 5px; background: rgba(128, 128, 128, 0.18); }
+.reading-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+    transition: width 0.1s linear;
 }
 
 .header-actions {

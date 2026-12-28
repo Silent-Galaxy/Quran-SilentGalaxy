@@ -1,0 +1,134 @@
+/* رنگ‌آمیزی، کپسول درخشان و نوار راهنمای علائم قرآنی */
+:root {
+    --mark-color-waqf: #f59e0b;
+    --mark-color-lazim: #ef4444;
+    --mark-color-mamnoo: #ec4899;
+    --mark-color-special: #06b6d4;
+    --mark-scale: 1.1;
+}
+
+.quran-mark {
+    font-weight: 700;
+    font-size: calc(1em * var(--mark-scale, 1.1));
+    margin: 0 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    user-select: none;
+    line-height: 1.1;
+    vertical-align: baseline;
+    cursor: help;
+}
+.quran-mark:hover { transform: scale(1.28) translateY(-1px); }
+
+.mark-waqf-qif, .mark-waqf { color: var(--mark-color-waqf); }
+.mark-waqf-wasl { color: color-mix(in srgb, var(--mark-color-waqf) 35%, #10b981); }
+.mark-waqf-jaiz { color: color-mix(in srgb, var(--mark-color-waqf) 25%, #38bdf8); }
+.mark-muanaqah { color: color-mix(in srgb, var(--mark-color-waqf) 20%, #818cf8); }
+.mark-lazim { color: var(--mark-color-lazim); font-weight: 900; }
+.mark-mamnoo { color: var(--mark-color-mamnoo); }
+.mark-saktah { color: color-mix(in srgb, var(--mark-color-mamnoo) 35%, #a855f7); }
+.mark-silah { color: color-mix(in srgb, var(--mark-color-special) 55%, #2dd4bf); }
+.mark-hizb { color: var(--mark-color-special); }
+.mark-sajdah { color: color-mix(in srgb, var(--mark-color-special) 20%, #f43f5e); font-size: calc(1.08em * var(--mark-scale, 1.1)); }
+.mark-ayah { color: var(--primary); }
+
+body.marks-glow .quran-mark { text-shadow: 0 0 8px color-mix(in srgb, currentColor 42%, transparent); }
+
+body[data-marks-mode="vivid"].marks-glow .quran-mark:not(.mark-ayah),
+.marks-legend-bar .legend-glyph {
+    background: color-mix(in srgb, currentColor 15%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+    border-radius: 8px;
+    padding: 0 5px;
+    margin: 0 3px;
+}
+body[data-marks-mode="vivid"].marks-glow .quran-mark:not(.mark-ayah):hover {
+    background: color-mix(in srgb, currentColor 24%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, currentColor 38%, transparent);
+}
+
+body[data-marks-mode="normal"] .quran-mark {
+    color: inherit !important;
+    background: transparent !important;
+    border: none !important;
+    text-shadow: none !important;
+    font-weight: inherit;
+    padding: 0;
+    margin: 0 2px;
+}
+
+body[data-marks-mode="hidden"] .quran-mark:not(.mark-ayah) { display: none; }
+
+.marks-legend-bar {
+    background: var(--surface-variant);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.legend-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+.legend-bar-head .icon-btn { width: 26px; height: 26px; font-size: 0.85rem; }
+.legend-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+.legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    padding: 3px 9px;
+    font-size: 0.74rem;
+    color: var(--on-surface-variant);
+    cursor: help;
+}
+.legend-glyph { font-family: var(--font-ar); font-size: 1rem; font-weight: 700; line-height: 1.2; padding: 0 4px; }
+
+.marks-mode-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 10px; }
+.marks-mode-btn {
+    border: 1px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--on-surface-variant);
+    padding: 7px 4px;
+    border-radius: 12px;
+    font-family: var(--font-fa);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.marks-mode-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+.marks-color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+.mark-color-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+}
+.mark-color-chip input[type="color"] {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 50%;
+}
+.marks-colors-head { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 8px; }

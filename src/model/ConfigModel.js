@@ -88,6 +88,15 @@ export const THEME_SWATCHES = [
 
 export const PLAYBACK_RATES = [1, 1.25, 1.5, 0.75];
 
+export const MARKS_MODES = ['vivid', 'classic', 'normal', 'hidden'];
+
+export const DEFAULT_MARK_COLORS = {
+    waqf: '#f59e0b',
+    lazim: '#ef4444',
+    mamnoo: '#ec4899',
+    special: '#06b6d4'
+};
+
 export const SURAH_SEARCH_ALIASES = {
     1: 'حمد فاتحه الفاتحه',
     3: 'ال عمران آل عمران',
@@ -138,5 +147,10 @@ export const DEFAULT_PREFERENCES = {
     autoScroll: true,
     playBismillahOnStart: true,
     resumeOnStart: true,
-    trackLastRead: true
+    trackLastRead: true,
+    marksMode: 'vivid',
+    marksScale: 1.1,
+    marksGlow: true,
+    showMarksLegend: true,
+    markColors: { ...DEFAULT_MARK_COLORS }
 };

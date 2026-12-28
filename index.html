@@ -8,14 +8,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@300;400;600;700&family=Scheherazade+New:wght@400;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="src/styles/tokens.css?v=3.3.2">
-    <link rel="stylesheet" href="src/styles/base.css?v=3.3.2">
-    <link rel="stylesheet" href="src/styles/layout.css?v=3.3.2">
-    <link rel="stylesheet" href="src/styles/components.css?v=3.3.2">
-    <link rel="stylesheet" href="src/styles/player.css?v=3.3.2">
-    <link rel="stylesheet" href="src/styles/controls.css?v=3.3.2">
-    <link rel="stylesheet" href="src/styles/settings.css?v=3.3.2">
-    <link rel="stylesheet" href="src/styles/modals.css?v=3.3.2">
+    <link rel="stylesheet" href="src/styles/tokens.css?v=3.4.0">
+    <link rel="stylesheet" href="src/styles/base.css?v=3.4.0">
+    <link rel="stylesheet" href="src/styles/layout.css?v=3.4.0">
+    <link rel="stylesheet" href="src/styles/components.css?v=3.4.0">
+    <link rel="stylesheet" href="src/styles/marks.css?v=3.4.0">
+    <link rel="stylesheet" href="src/styles/player.css?v=3.4.0">
+    <link rel="stylesheet" href="src/styles/controls.css?v=3.4.0">
+    <link rel="stylesheet" href="src/styles/settings.css?v=3.4.0">
+    <link rel="stylesheet" href="src/styles/modals.css?v=3.4.0">
 </head>
 <body data-theme="dark">
 
@@ -24,19 +25,19 @@
 
     <header>
         <div class="header-title">
-            <button class="icon-btn" id="drawer-open-btn" type="button" data-i18n-title="btnSurahMenu" title="فهرست سوره‌ها">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <button class="icon-btn" id="drawer-open-btn" type="button" data-i18n-title="btnSurahMenu" title="فهرست سوره‌ها"><i class="fa-solid fa-bars"></i></button>
             <span id="header-surah-name" data-i18n="surahHeaderDefault">سوره حمد</span>
         </div>
-        <div class="header-actions">
-            <button class="icon-btn" id="stats-open-btn" type="button" data-i18n-title="btnStats" title="آمار و داده">
-                <i class="fa-solid fa-chart-pie"></i>
-            </button>
-            <button class="icon-btn" id="settings-open-btn" type="button" data-i18n-title="btnSettings" title="تنظیمات، ترجمه‌ها و قلم">
-                <i class="fa-solid fa-sliders"></i>
-            </button>
+        <div class="header-scroll-pill" id="header-scroll-pill">
+            <button class="icon-btn scroll-pill-btn" id="scroll-top-btn" type="button" data-i18n-title="scrollTopTitle" title="بازگشت به بالای صفحه"><i class="fa-solid fa-angles-up"></i></button>
+            <button class="scroll-pct-btn" id="scroll-ayah-btn" type="button" data-i18n-title="jumpActiveAyahTitle" title="پرش به آیه فعال"><span id="scroll-percent-text">۰٪</span></button>
+            <button class="icon-btn scroll-pill-btn" id="scroll-bottom-btn" type="button" data-i18n-title="scrollBottomTitle" title="رفتن به پایین صفحه"><i class="fa-solid fa-angles-down"></i></button>
         </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="stats-open-btn" type="button" data-i18n-title="btnStats" title="آمار و داده"><i class="fa-solid fa-chart-pie"></i></button>
+            <button class="icon-btn" id="settings-open-btn" type="button" data-i18n-title="btnSettings" title="تنظیمات، ترجمه‌ها و قلم"><i class="fa-solid fa-sliders"></i></button>
+        </div>
+        <div class="reading-progress-track" id="reading-progress-track" data-i18n-title="scrollBarTitle" title="پیشرفت پیمایش سوره"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
     </header>
 
     <main>
@@ -68,6 +69,7 @@
                 <span id="tag-juz">جزء ۱</span>
             </div>
         </section>
+        <div class="marks-legend-bar" id="marks-legend-bar" style="display:none;"></div>
 
         <div id="loader" class="loader" role="status">
             <i class="fa-solid fa-spinner fa-spin"></i>
@@ -171,14 +173,14 @@
         }
     </script>
     <script type="importmap" data-cfasync="false">{"imports":{
-      "./src/main.js":"./src/main.js?v=3.3.2",
-      "./src/language/LanguageManager.js":"./src/language/LanguageManager.js?v=3.3.2","./src/language/fa.js":"./src/language/fa.js?v=3.3.2","./src/language/en.js":"./src/language/en.js?v=3.3.2","./src/language/ar.js":"./src/language/ar.js?v=3.3.2",
-      "./src/model/ConfigModel.js":"./src/model/ConfigModel.js?v=3.3.2","./src/model/StorageModel.js":"./src/model/StorageModel.js?v=3.3.2","./src/model/AppStateModel.js":"./src/model/AppStateModel.js?v=3.3.2","./src/model/QuranApiModel.js":"./src/model/QuranApiModel.js?v=3.3.2","./src/model/TajweedParserModel.js":"./src/model/TajweedParserModel.js?v=3.3.2","./src/model/AudioEngineModel.js":"./src/model/AudioEngineModel.js?v=3.3.2",
-      "./src/view/DomHelpers.js":"./src/view/DomHelpers.js?v=3.3.2","./src/view/SurahView.js":"./src/view/SurahView.js?v=3.3.2","./src/view/PlayerView.js":"./src/view/PlayerView.js?v=3.3.2","./src/view/DrawerView.js":"./src/view/DrawerView.js?v=3.3.2","./src/view/SettingsTemplate.js":"./src/view/SettingsTemplate.js?v=3.3.2","./src/view/SettingsView.js":"./src/view/SettingsView.js?v=3.3.2","./src/view/StatsView.js":"./src/view/StatsView.js?v=3.3.2",
-      "./src/controller/AppController.js":"./src/controller/AppController.js?v=3.3.2","./src/controller/BismillahManager.js":"./src/controller/BismillahManager.js?v=3.3.2","./src/controller/SurahController.js":"./src/controller/SurahController.js?v=3.3.2","./src/controller/PlayerController.js":"./src/controller/PlayerController.js?v=3.3.2","./src/controller/SettingsController.js":"./src/controller/SettingsController.js?v=3.3.2"
+      "./src/main.js":"./src/main.js?v=3.4.0",
+      "./src/language/LanguageManager.js":"./src/language/LanguageManager.js?v=3.4.0","./src/language/fa.js":"./src/language/fa.js?v=3.4.0","./src/language/en.js":"./src/language/en.js?v=3.4.0","./src/language/ar.js":"./src/language/ar.js?v=3.4.0",
+      "./src/model/ConfigModel.js":"./src/model/ConfigModel.js?v=3.4.0","./src/model/StorageModel.js":"./src/model/StorageModel.js?v=3.4.0","./src/model/AppStateModel.js":"./src/model/AppStateModel.js?v=3.4.0","./src/model/QuranApiModel.js":"./src/model/QuranApiModel.js?v=3.4.0","./src/model/TajweedParserModel.js":"./src/model/TajweedParserModel.js?v=3.4.0","./src/model/AudioEngineModel.js":"./src/model/AudioEngineModel.js?v=3.4.0",
+      "./src/view/DomHelpers.js":"./src/view/DomHelpers.js?v=3.4.0","./src/view/SurahView.js":"./src/view/SurahView.js?v=3.4.0","./src/view/PlayerView.js":"./src/view/PlayerView.js?v=3.4.0","./src/view/DrawerView.js":"./src/view/DrawerView.js?v=3.4.0","./src/view/SettingsTemplate.js":"./src/view/SettingsTemplate.js?v=3.4.0","./src/view/SettingsView.js":"./src/view/SettingsView.js?v=3.4.0","./src/view/StatsView.js":"./src/view/StatsView.js?v=3.4.0",
+      "./src/controller/AppController.js":"./src/controller/AppController.js?v=3.4.0","./src/controller/BismillahManager.js":"./src/controller/BismillahManager.js?v=3.4.0","./src/controller/SurahController.js":"./src/controller/SurahController.js?v=3.4.0","./src/controller/PlayerController.js":"./src/controller/PlayerController.js?v=3.4.0","./src/controller/SettingsController.js":"./src/controller/SettingsController.js?v=3.4.0"
     }}</script>
     <script type="module" data-cfasync="false">
-        import('./src/main.js?v=3.3.2').catch((err) => {
+        import('./src/main.js?v=3.4.0').catch((err) => {
             const box = document.getElementById('file-protocol-warning');
             if (box) {
                 box.style.display = 'block';

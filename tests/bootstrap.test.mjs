@@ -5,6 +5,8 @@ import { LanguageManager } from '../src/language/LanguageManager.js';
 import { StorageModel } from '../src/model/StorageModel.js';
 import { AppStateModel } from '../src/model/AppStateModel.js';
 import { QuranApiModel } from '../src/model/QuranApiModel.js';
+import { DEFAULT_MARK_COLORS } from '../src/model/ConfigModel.js';
+import { formatArabicWithColoredSymbols } from '../src/model/TajweedParserModel.js';
 import { SurahView } from '../src/view/SurahView.js';
 import { PlayerView } from '../src/view/PlayerView.js';
 import { DrawerView } from '../src/view/DrawerView.js';
@@ -141,5 +143,37 @@ test('AppStateModel & SurahController respect resumeOnStart and trackLastRead to
         state.setPreference('trackLastRead', 'track-last-read', true);
         sc.recordVisibleAyah(1);
         assert.deepEqual(state.get().lastReadBookmark, { surah: 12, ayah: 2 });
+    } finally { globalThis.document = prevDoc; }
+});
+
+test('TajweedParserModel & SettingsController handle granular marks, legend and custom colors', () => {
+    const html = formatArabicWithColoredSymbols('\u06D6 \u06D7 \u06D8 \u06D9 \u06DA \u06DB \u06E5 \u06E9', (k) => k);
+    ['mark-waqf-wasl', 'mark-waqf-qif', 'mark-lazim', 'mark-mamnoo', 'mark-waqf-jaiz', 'mark-muanaqah', 'mark-silah', 'mark-sajdah']
+        .forEach((cls) => assert.ok(html.includes(cls), `Missing ${cls}`));
+
+    const bar = { style: {}, innerHTML: '' };
+    const prevDoc = globalThis.document;
+    globalThis.document = {
+        getElementById: (id) => (id === 'marks-legend-bar' ? bar : null),
+        querySelectorAll: () => [], querySelector: () => null,
+        documentElement: { style: { setProperty: () => {} } },
+        body: { dataset: {}, classList: { toggle: () => {} }, setAttribute: () => {}, removeAttribute: () => {} }
+    };
+    try {
+        const lang = new LanguageManager('fa');
+        const state = new AppStateModel(new StorageModel(createMemoryStorage()));
+        const sv = new SurahView(lang);
+        const setC = new SettingsController({ stateModel: state, settingsView: new SettingsView(lang), surahView: sv, lang, surahController: { api: { getCacheCount: () => 0 } } });
+        setC.setMarksMode('normal');
+        assert.equal(state.get().marksMode, 'normal');
+        setC.setMarkColor('waqf', '#123456');
+        assert.equal(state.get().markColors.waqf, '#123456');
+        setC.resetMarkColors();
+        assert.equal(state.get().markColors.waqf, DEFAULT_MARK_COLORS.waqf);
+        sv.renderMarksLegend(true, 'vivid');
+        assert.equal(bar.style.display, 'flex');
+        assert.ok(bar.innerHTML.includes('legend-chip'));
+        sv.renderMarksLegend(true, 'hidden');
+        assert.equal(bar.style.display, 'none');
     } finally { globalThis.document = prevDoc; }
 });

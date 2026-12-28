@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES } from './ConfigModel.js';
+import { DEFAULT_MARK_COLORS, DEFAULT_PREFERENCES } from './ConfigModel.js';
 import { STORAGE_KEYS } from './StorageModel.js';
 
 export class AppStateModel {
@@ -40,6 +40,11 @@ export class AppStateModel {
             playBismillahOnStart: this.storage.getBoolean(STORAGE_KEYS.PLAY_BISMILLAH, d.playBismillahOnStart),
             resumeOnStart: this.storage.getBoolean(STORAGE_KEYS.RESUME_ON_START, d.resumeOnStart),
             trackLastRead: this.storage.getBoolean(STORAGE_KEYS.TRACK_LAST_READ, d.trackLastRead),
+            marksMode: this.storage.get(STORAGE_KEYS.MARKS_MODE, d.marksMode),
+            marksScale: this.storage.getNumber(STORAGE_KEYS.MARKS_SCALE, d.marksScale),
+            marksGlow: this.storage.getBoolean(STORAGE_KEYS.MARKS_GLOW, d.marksGlow),
+            showMarksLegend: this.storage.getBoolean(STORAGE_KEYS.MARKS_LEGEND, d.showMarksLegend),
+            markColors: { ...DEFAULT_MARK_COLORS, ...this.storage.getJson(STORAGE_KEYS.MARK_COLORS, d.markColors) },
             totalAyahsRead: this.storage.getNumber(STORAGE_KEYS.READ_COUNT, 0),
             downloadedBytes: this.storage.getNumber(STORAGE_KEYS.NETWORK_BYTES, 0),
             appUsageSeconds: 0,
@@ -112,5 +117,10 @@ export class AppStateModel {
         this.setPreference('playBismillahOnStart', STORAGE_KEYS.PLAY_BISMILLAH, d.playBismillahOnStart);
         this.setPreference('resumeOnStart', STORAGE_KEYS.RESUME_ON_START, d.resumeOnStart);
         this.setPreference('trackLastRead', STORAGE_KEYS.TRACK_LAST_READ, d.trackLastRead);
+        this.setPreference('marksMode', STORAGE_KEYS.MARKS_MODE, d.marksMode);
+        this.setPreference('marksScale', STORAGE_KEYS.MARKS_SCALE, d.marksScale);
+        this.setPreference('marksGlow', STORAGE_KEYS.MARKS_GLOW, d.marksGlow);
+        this.setPreference('showMarksLegend', STORAGE_KEYS.MARKS_LEGEND, d.showMarksLegend);
+        this.setPreference('markColors', STORAGE_KEYS.MARK_COLORS, { ...DEFAULT_MARK_COLORS }, true);
     }
 }

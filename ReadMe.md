@@ -3,7 +3,7 @@
 # 📖 سامانه جامع قرآن کریم | Quran Pro (Material 3 — MVCL)
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-3.3.2-006c4c?style=for-the-badge" alt="Version" />
+  <img src="https://img.shields.io/badge/Version-3.4.0-006c4c?style=for-the-badge" alt="Version" />
   <img src="https://img.shields.io/badge/Architecture-MVCL%20ES%20Modules-f7df1e?style=for-the-badge&logo=javascript&logoColor=black" alt="Stack" />
   <img src="https://img.shields.io/badge/File%20Limit-%3C%3D%20200%20Lines-e91e63?style=for-the-badge" alt="Standard" />
   <img src="https://img.shields.io/badge/Design-Material%20Design%203-4285f4?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Design" />
@@ -53,7 +53,7 @@
 
 - **🌐 چندزبانه‌سازی کامل (لایه Language):** پشتیبانی آنی از رابط کاربری **فارسی (`RTL`)**، **عربی (`RTL`)** و **انگلیسی (`LTR`)** با قالب‌بندی بومی اعداد.
 - **🔠 مقایسه همزمان ۲۲ ترجمه و تفسیر با ۱۹ قاری دسته‌بندی‌شده (M3 Tabs):** انصاریان، فولادوند، مکارم، قمشه‌ای، بهرام‌پور، خرمشاهی، آیتی، خرمدل، مجتبوی، معزی، صادقی، صفوی، قرائتی، المیسر، الجلالین، Saheeh، Qarai، Shakir، Yusuf Ali، Pickthall، Hilali و Transliteration همراه با جستجو، فیلتر زبانی، پیش‌نمایش زنده خط و **۱۹ قاری بین‌المللی و آموزشی + ترجمه گویای فارسی**.
-- **🎨 رنگ‌آمیزی علائم تجوید و وقف:** تشخیص کدهای یونیکد عثمان‌طه (وقف لازم، ممنوع، جایز، سکته، حزب و سجده) همراه با ایمن‌سازی کامل در برابر XSS.
+- **🎨 علائم رنگی، پرجزئیات و قابل شخصی‌سازی تجوید:** تفکیک دقیق وقف‌ها (`صلے`، `قلے`، `ج`، `معانقه`، `لازم`، `ممنوع`، `سکته`، `مد صله`، `حزب`، `سجده`) با ۴ حالت نمایش، رنگ‌بندی دلخواه، نوار راهنما و نوار پیمایش بالای صفحه.
 - **🎧 داک شناور صوتی Material Design 3:** کپسول متمرکز پخش و صدا، نوار پیشرفت خطی قابل کلیک (Seek)، ۳ مود پخش، **کنترل سرعت (`0.75x` تا `1.5x`)**، میانبرهای صفحه‌کلید، **پیش‌بارگذاری (Preload)** و **ادامه خودکار از آخرین آیه با تنظیمات پیگیری مطالعه**.
 - **⚡ بهینه‌سازی شبکه و جستجو:** کش حافظه (`Map`)، لغو درخواست‌های همپوشان (`AbortController`)، رندر یک‌باره با `DocumentFragment`، جستجوی نرمال‌سازی‌شده بدون وابستگی به اعراب عربی و جایگزینی `alert()` با اعلان‌های Material 3 Toast.
 
@@ -69,7 +69,7 @@ Quran-SilentGalaxy/
 ├── docs/                       # STANDARDS.md (قانون <=200 خط)، TASKS.md، ARCHITECTURE.md و دیاگرام‌ها
 ├── src/
 │   ├── main.js                 # سیم‌کشی لایه‌های MVCL و راه‌اندازی
-│   ├── styles/                 # استایل‌های ماژولار Material 3 (tokens, base, layout, components, player, controls, settings, modals)
+│   ├── styles/                 # استایل‌های ماژولار Material 3 (tokens, base, layout, components, marks, player, controls, settings, modals)
 │   ├── language/               # [L] LanguageManager + دیکشنری‌های fa.js، en.js، ar.js
 │   ├── model/                  # [M] ConfigModel، StorageModel، AppStateModel، QuranApiModel، TajweedParserModel، AudioEngineModel
 │   ├── view/                   # [V] DomHelpers، SurahView، PlayerView، DrawerView، SettingsTemplate، SettingsView، StatsView

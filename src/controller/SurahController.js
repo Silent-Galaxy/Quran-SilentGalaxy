@@ -71,11 +71,13 @@ export class SurahController {
         const st = this.state.get();
         this.surahView.pauseTracking(800);
         this.surahView.updateMetaCard(st.currentSurahMeta);
+        this.surahView.renderMarksLegend(st.showMarksLegend, st.marksMode);
         this.surahView.renderAyahs(st.currentAyahsData, st.showTranslation);
         this.surahView.updateSurahNavButtons(st.currentSurah, st.surahsMeta);
         this.surahView.updateLastReadBadge(st.lastReadBookmark, st.surahsMeta);
         this.surahView.highlightAyah(st.currentAyahIndex, forceScroll || st.autoScroll, forceScroll ? 'auto' : 'smooth');
         this.surahView.observeReadingPosition((idx) => this.recordVisibleAyah(idx));
+        this.surahView.updateScrollProgress();
     }
 
     recordVisibleAyah(index) {

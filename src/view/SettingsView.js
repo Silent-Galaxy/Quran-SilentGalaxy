@@ -1,12 +1,4 @@
-import {
-    ARABIC_FONTS,
-    AVAILABLE_QARIS,
-    AVAILABLE_TRANSLATIONS,
-    DEFAULT_PREFERENCES,
-    QARI_GROUPS,
-    THEME_SWATCHES,
-    TRANS_FONTS
-} from '../model/ConfigModel.js';
+import { ARABIC_FONTS, AVAILABLE_QARIS, AVAILABLE_TRANSLATIONS, DEFAULT_PREFERENCES, QARI_GROUPS, THEME_SWATCHES, TRANS_FONTS } from '../model/ConfigModel.js';
 import { escapeHtml, formatArabicWithColoredSymbols, normalizeSearchText } from '../model/TajweedParserModel.js';
 import { byId } from './DomHelpers.js';
 import { buildSettingsShellHtml } from './SettingsTemplate.js';
@@ -32,21 +24,10 @@ export class SettingsView {
     renderShell() {
         const container = byId('settings-modal-body');
         if (!container) return;
-
         const t = (k) => escapeHtml(this.lang.t(k));
-        const mapOpts = (list, valKey, txtKey) => list
-            .map((x) => `<option value="${escapeHtml(x[valKey])}">${escapeHtml(x[txtKey])}</option>`)
-            .join('');
-
-        const swatchesHtml = THEME_SWATCHES
-            .map((s) => `<div class="swatch" data-theme-value="${escapeHtml(s.id)}" style="background:${s.color};" title="${escapeHtml(s.title)}"></div>`)
-            .join('');
-
-        const previewArabicHtml = formatArabicWithColoredSymbols(
-            `${this.lang.t('previewArabicSample')} \u06D6`,
-            (k) => this.lang.t(k)
-        );
-
+        const mapOpts = (list, v, k) => list.map((x) => `<option value="${escapeHtml(x[v])}">${escapeHtml(x[k])}</option>`).join('');
+        const swatchesHtml = THEME_SWATCHES.map((s) => `<div class="swatch" data-theme-value="${escapeHtml(s.id)}" style="background:${s.color};" title="${escapeHtml(s.title)}"></div>`).join('');
+        const previewArabicHtml = formatArabicWithColoredSymbols(`${this.lang.t('previewArabicSample')} \u06D6 \u06D7 \u06D8 \u06D9 \u06DA \u06E9`, (k) => this.lang.t(k));
         container.innerHTML = buildSettingsShellHtml(t, {
             localeOptions: mapOpts(this.lang.getAvailableLocales(), 'code', 'name'),
             arFontOpts: mapOpts(ARABIC_FONTS, 'value', 'label'),
@@ -140,14 +121,13 @@ export class SettingsView {
             'ui-lang-select': state.uiLang, 'qari-select': state.qari,
             'arabic-font-select': state.arabicFont, 'trans-font-select': state.transFont,
             'ar-size-slider': state.arabicSize, 'trans-size-slider': state.transSize,
-            'brightness-slider': state.brightness
+            'brightness-slider': state.brightness, 'marks-scale-slider': state.marksScale
         };
         const checks = {
-            'trans-toggle': state.showTranslation,
-            'bismillah-toggle': state.playBismillahOnStart,
-            'resume-on-start-toggle': state.resumeOnStart,
-            'track-reading-toggle': state.trackLastRead,
-            'auto-scroll-toggle': state.autoScroll
+            'trans-toggle': state.showTranslation, 'bismillah-toggle': state.playBismillahOnStart,
+            'resume-on-start-toggle': state.resumeOnStart, 'track-reading-toggle': state.trackLastRead,
+            'auto-scroll-toggle': state.autoScroll, 'marks-glow-toggle': state.marksGlow,
+            'marks-legend-toggle': state.showMarksLegend
         };
         Object.entries(vals).forEach(([id, v]) => { const el = byId(id); if (el) el.value = String(v); });
         Object.entries(checks).forEach(([id, v]) => { const el = byId(id); if (el) el.checked = Boolean(v); });
@@ -156,6 +136,7 @@ export class SettingsView {
         this.applyTheme(state.theme);
         this.applyTypography(state);
         this.applyBrightness(state.brightness);
+        this.applyQuranMarks(state);
     }
 
     syncAutoScroll(enabled) {
@@ -171,24 +152,33 @@ export class SettingsView {
         });
     }
 
-    applyTypography(state) {
-        const rootStyle = document.documentElement.style;
-        rootStyle.setProperty('--font-ar', state.arabicFont);
-        rootStyle.setProperty('--font-trans', state.transFont);
-        rootStyle.setProperty('--arabic-size', `${state.arabicSize}px`);
-        rootStyle.setProperty('--trans-size', `${state.transSize}px`);
-
-        const arVal = byId('ar-font-val');
-        const trVal = byId('trans-font-val');
-        if (arVal) arVal.textContent = `${state.arabicSize}px`;
-        if (trVal) trVal.textContent = `${state.transSize}px`;
+    applyTypography(s) {
+        const rs = document.documentElement.style;
+        rs.setProperty('--font-ar', s.arabicFont);
+        rs.setProperty('--font-trans', s.transFont);
+        rs.setProperty('--arabic-size', `${s.arabicSize}px`);
+        rs.setProperty('--trans-size', `${s.transSize}px`);
+        if (byId('ar-font-val')) byId('ar-font-val').textContent = `${s.arabicSize}px`;
+        if (byId('trans-font-val')) byId('trans-font-val').textContent = `${s.transSize}px`;
     }
 
     applyBrightness(val) {
         const num = Math.min(100, Math.max(15, Number(val) || 100));
-        const overlay = byId('brightness-overlay');
-        const label = byId('brightness-val');
-        if (overlay) overlay.style.opacity = String(((100 - num) / 100) * 0.85);
-        if (label) label.textContent = `${num}%`;
+        if (byId('brightness-overlay')) byId('brightness-overlay').style.opacity = String(((100 - num) / 100) * 0.85);
+        if (byId('brightness-val')) byId('brightness-val').textContent = `${num}%`;
+    }
+
+    applyQuranMarks(s) {
+        const mode = s.marksMode || 'vivid';
+        document.body.setAttribute('data-marks-mode', mode);
+        document.body.classList?.toggle('marks-glow', Boolean(s.marksGlow));
+        const rs = document.documentElement.style;
+        rs.setProperty('--mark-scale', String(s.marksScale || 1.1));
+        Object.entries(s.markColors || {}).forEach(([k, c]) => rs.setProperty(`--mark-color-${k}`, c));
+        document.querySelectorAll('#settings-modal-body [data-marks-mode]').forEach((b) => b.classList.toggle('active', b.dataset.marksMode === mode));
+        Object.entries(s.markColors || {}).forEach(([k, c]) => { const el = document.querySelector(`[data-mark-color="${k}"]`); if (el) el.value = c; });
+        if (byId('marks-scale-val')) byId('marks-scale-val').textContent = this.lang.formatPercent(s.marksScale || 1.1);
+        byId('marks-custom-body')?.classList.toggle('is-disabled', mode === 'hidden');
+        byId('marks-colors-wrap')?.classList.toggle('is-disabled', mode !== 'vivid' && mode !== 'classic');
     }
 }
