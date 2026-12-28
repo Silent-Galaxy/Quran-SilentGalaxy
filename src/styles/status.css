@@ -1,0 +1,88 @@
+/* نوار وضعیت کوتاه و تعاملی Material Design 3 + کپسول‌های حالت صوتی */
+.status-chip-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.status-chip-bar::-webkit-scrollbar { display: none; }
+
+.m3-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-variant);
+    color: var(--on-surface-variant);
+    font-family: var(--font-fa);
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+}
+.m3-status-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-1px);
+}
+.m3-status-chip.is-accent {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    border-color: var(--primary);
+}
+.m3-status-chip.is-muted { opacity: 0.65; }
+
+.audio-mode-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+}
+.audio-mode-btn {
+    border: 1px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--on-surface-variant);
+    padding: 8px 6px;
+    border-radius: 12px;
+    font-family: var(--font-fa);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: 0.2s;
+}
+.audio-mode-btn:hover:not(.active) { border-color: var(--primary); color: var(--on-surface); }
+.audio-mode-btn.active {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+    box-shadow: var(--elevation-1);
+}
+
+.audio-mode-summary {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border-inline-start: 3px solid var(--primary);
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+    .audio-mode-group { grid-template-columns: 1fr; }
+    .m3-status-chip { height: 27px; font-size: 0.7rem; padding: 0 9px; }
+}

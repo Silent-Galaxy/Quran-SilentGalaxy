@@ -7,6 +7,8 @@ import { AppStateModel } from '../src/model/AppStateModel.js';
 import { LanguageManager } from '../src/language/LanguageManager.js';
 import { PlayerController } from '../src/controller/PlayerController.js';
 import { AppController } from '../src/controller/AppController.js';
+import { SettingsController } from '../src/controller/SettingsController.js';
+import { StatusBarView } from '../src/view/StatusBarView.js';
 import { togglePopup } from '../src/view/DomHelpers.js';
 
 function createMemStorage() {
@@ -110,5 +112,60 @@ test('Settings modal closes cleanly via confirm button, close X button, and back
         togglePopup('settings-modal', true);
         modal.dispatch('click', { target: { closest: (s) => (s.includes('#close-settings-x-btn') ? {} : null) } });
         assert.equal(modal.classList.contains('active-popup'), false);
+    } finally { globalThis.document = prevDoc; }
+});
+
+test('SettingsController auto-switches bundled Persian Qari, applies factory reset instantly, and updates StatusBarView', async () => {
+    const bar = { innerHTML: '' };
+    const prevDoc = globalThis.document;
+    globalThis.document = {
+        getElementById: (id) => (id === 'active-status-bar' ? bar : null),
+        querySelector: () => null, querySelectorAll: () => [],
+        documentElement: { style: { setProperty: () => {} } },
+        body: { setAttribute: () => {}, removeAttribute: () => {}, classList: { toggle: () => {} } }
+    };
+    try {
+        const lang = new LanguageManager('fa');
+        const stateModel = new AppStateModel(new StorageModel(createMemStorage()));
+        stateModel.setState({ qari: 'fa.hedayatfarfooladvand', spokenTranslation: 'none', currentSurah: 2, currentAyahIndex: 0 });
+        let cleared = false;
+        let applied = false;
+        let stopped = false;
+        const noop = () => {};
+        const stubView = { setQariLabel: noop, setTranslationVisibility: noop, renderMarksLegend: noop, syncInputs: noop, syncAudioMode: noop };
+        const mockPc = {
+            stop: () => { stopped = true; },
+            init: noop,
+            audio: { clearSource: () => { cleared = true; } },
+            applyAudioSettingsChange: async () => { applied = true; },
+            onAudioModeUpdated: noop
+        };
+        const setC = new SettingsController({
+            stateModel, audioModel: { isPaused: () => true, stopBismillah: noop },
+            settingsView: stubView, surahView: stubView, playerView: stubView, lang,
+            surahController: { loadSurah: async () => true }, playerController: mockPc,
+            statusBarView: new StatusBarView(lang)
+        });
+
+        await setC.setAudioMode('fa.fooladvand');
+        assert.equal(stateModel.get().qari, 'ar.alafasy');
+        assert.equal(stateModel.get().spokenTranslation, 'fa.fooladvand');
+        assert.equal(applied, true);
+        assert.ok(bar.innerHTML.includes('عربی ← فولادوند'));
+
+        applied = false;
+        stateModel.setState({ qari: 'fa.hedayatfarfooladvand' });
+        await setC.setAudioMode('none');
+        assert.equal(stateModel.get().qari, 'ar.alafasy');
+        assert.equal(stateModel.get().spokenTranslation, 'none');
+        assert.equal(applied, true);
+        assert.ok(bar.innerHTML.includes('فقط عربی'));
+
+        await setC.resetFactory(mockPc);
+        assert.equal(stopped, true);
+        assert.equal(cleared, true);
+        assert.equal(stateModel.get().qari, 'ar.alafasy');
+        assert.equal(stateModel.get().spokenTranslation, 'none');
+        assert.equal(stateModel.get().marksMode, 'vivid');
     } finally { globalThis.document = prevDoc; }
 });

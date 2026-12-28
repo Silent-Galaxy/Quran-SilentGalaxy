@@ -6,6 +6,7 @@ import { StorageModel } from './model/StorageModel.js';
 import { DrawerView } from './view/DrawerView.js';
 import { PlayerView } from './view/PlayerView.js';
 import { SettingsView } from './view/SettingsView.js';
+import { StatusBarView } from './view/StatusBarView.js';
 import { StatsView } from './view/StatsView.js';
 import { SurahView } from './view/SurahView.js';
 import { AppController } from './controller/AppController.js';
@@ -30,6 +31,7 @@ function createApplication() {
     const playerView = new PlayerView(lang);
     const drawerView = new DrawerView(lang);
     const settingsView = new SettingsView(lang);
+    const statusBarView = new StatusBarView(lang);
     const statsView = new StatsView(lang);
 
     const surahController = new SurahController({
@@ -61,7 +63,9 @@ function createApplication() {
         drawerView,
         statsView,
         lang,
-        surahController
+        surahController,
+        playerController,
+        statusBarView
     });
 
     return new AppController({

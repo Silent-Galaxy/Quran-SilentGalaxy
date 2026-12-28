@@ -1,6 +1,6 @@
 export function buildSettingsShellHtml(t, opts) {
     const {
-        localeOptions, arFontOpts, trFontOpts, qariOpts, spokenTransOpts, swatchesHtml,
+        localeOptions, arFontOpts, trFontOpts, qariOpts, swatchesHtml,
         activeTab = 'reading', transQuery = '', transLangFilter = 'all',
         previewArabicHtml, previewTextDir = 'rtl'
     } = opts;
@@ -38,6 +38,12 @@ export function buildSettingsShellHtml(t, opts) {
         { id: 'mamnoo', key: 'colorMamnoo' },
         { id: 'special', key: 'colorSpecial' }
     ].map((c) => `<label class="mark-color-chip"><span>${t(c.key)}</span><input type="color" data-mark-color="${c.id}"></label>`).join('');
+
+    const audioModes = [
+        { id: 'none', icon: 'fa-headphones', key: 'audioModeArabicOnly' },
+        { id: 'fa.fooladvand', icon: 'fa-arrows-rotate', key: 'audioModeFooladvand' },
+        { id: 'fa.makarem', icon: 'fa-arrows-rotate', key: 'audioModeMakarem' }
+    ].map((m) => `<button class="audio-mode-btn" type="button" data-audio-mode="${m.id}"><i class="fa-solid ${m.icon}"></i><span>${t(m.key)}</span></button>`).join('');
 
     return `
         <div class="modal-header-bar">
@@ -83,8 +89,9 @@ export function buildSettingsShellHtml(t, opts) {
             <div class="setting-section">
                 <div class="setting-section-title"><i class="fa-solid fa-microphone"></i> <span>${t('qariSection')}</span></div>
                 <select id="qari-select" class="m3-select">${qariOpts}</select>
-                <label class="setting-label" for="spoken-trans-select" style="margin-top: 10px;">${t('spokenTransLabel')}</label>
-                <select id="spoken-trans-select" class="m3-select">${spokenTransOpts}</select>
+                <label class="setting-label" style="margin-top: 10px;">${t('audioModeLabel')}</label>
+                <div class="audio-mode-group">${audioModes}</div>
+                <div class="audio-mode-summary" id="audio-mode-summary"></div>
                 <div class="setting-row" style="margin-top: 8px;"><span class="setting-label">${t('playBismillahLabel')}</span><label class="m3-switch"><input type="checkbox" id="bismillah-toggle"><span class="m3-slider"></span></label></div>
             </div>
 

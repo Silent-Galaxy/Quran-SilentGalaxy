@@ -24,8 +24,7 @@ export class PlayerController {
         this.playerView.setQariLabel(st.qari);
         this.playerView.setPlaybackRate(st.playbackRate);
         this.playerView.setAutoScroll(st.autoScroll);
-        this.audio.setVolume(st.volume);
-        this.audio.setPlaybackRate(st.playbackRate);
+        this.audio.setVolume(st.volume); this.audio.setPlaybackRate(st.playbackRate);
         this.playerView.updateVolumeUI(st.volume, this.audio.isMuted());
     }
 
@@ -112,9 +111,26 @@ export class PlayerController {
         }
     }
 
-    async playPrev() {
-        const idx = this.state.get().currentAyahIndex;
-        if (idx > 0) await this.playAyahByIndex(idx - 1);
+    async playPrev() { const idx = this.state.get().currentAyahIndex; if (idx > 0) await this.playAyahByIndex(idx - 1); }
+
+    async applyAudioSettingsChange(restartIfPlaying = false) {
+        this.bismillah.cancel();
+        this.playbackPhase = 'arabic';
+        const st = this.state.get();
+        this.playerView.setQariLabel?.(st.qari);
+        if (restartIfPlaying && st.currentAyahsData.length > 0) return this.playAyahByIndex(st.currentAyahIndex);
+        this.audio.clearSource?.();
+        this.playerView.setPlayingState(false);
+        this.playerView.updateProgress?.(0, 0);
+        const ayah = st.currentAyahsData[st.currentAyahIndex];
+        if (ayah?.audio) this.audio.preload?.(ayah.audio);
+    }
+
+    onAudioModeUpdated() {
+        const st = this.state.get();
+        const url = this.getSpokenUrl(st, st.currentAyahsData[st.currentAyahIndex]);
+        if (this.playbackPhase === 'translation' && !url) { this.finishCurrentAyah(); return; }
+        if (url && this.playbackPhase === 'arabic') this.audio.preload?.(url);
     }
 
     handleAudioEnded() {
@@ -151,20 +167,15 @@ export class PlayerController {
     setPlayMode(mode) { this.state.setPreference('playMode', STORAGE_KEYS.PLAY_MODE, mode); this.playerView.setPlayMode(mode); }
 
     cyclePlaybackRate() {
-        const current = this.state.get().playbackRate;
-        const idx = PLAYBACK_RATES.indexOf(current);
-        const nextRate = PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length];
+        const nextRate = PLAYBACK_RATES[(PLAYBACK_RATES.indexOf(this.state.get().playbackRate) + 1) % PLAYBACK_RATES.length];
         this.state.setPreference('playbackRate', STORAGE_KEYS.PLAYBACK_RATE, nextRate);
-        this.audio.setPlaybackRate(nextRate);
-        this.playerView.setPlaybackRate(nextRate);
+        this.audio.setPlaybackRate(nextRate); this.playerView.setPlaybackRate(nextRate);
         showToast(this.lang.t('toastRateChanged', { rate: nextRate }), 'info', 1800);
     }
-
     setVolume(val) {
         const vol = Math.min(1, Math.max(0, Number(val) || 0));
         this.state.setPreference('volume', STORAGE_KEYS.VOLUME, vol);
-        this.audio.setVolume(vol);
-        this.playerView.updateVolumeUI(vol, this.audio.isMuted());
+        this.audio.setVolume(vol); this.playerView.updateVolumeUI(vol, this.audio.isMuted());
     }
 
     toggleMute() { this.playerView.updateVolumeUI(this.audio.getVolume(), this.audio.toggleMute()); }
@@ -173,17 +184,9 @@ export class PlayerController {
 
     async downloadFullSurahAudio() {
         const st = this.state.get();
-        const ayahs = st.currentAyahsData;
-        if (!ayahs.length) return;
+        if (!st.currentAyahsData.length) return;
         const token = ++this.bulkDownloadToken;
-        showToast(this.lang.t('toastBulkDownloadStart', {
-            count: this.lang.formatNumber(ayahs.length),
-            surah: this.lang.formatNumber(st.currentSurah)
-        }), 'info', 4000);
-        await downloadAudioBatch(
-            ayahs,
-            (item) => `Surah_${st.currentSurah}_Ayah_${item.numberInSurah}`,
-            () => token !== this.bulkDownloadToken
-        );
+        showToast(this.lang.t('toastBulkDownloadStart', { count: this.lang.formatNumber(st.currentAyahsData.length), surah: this.lang.formatNumber(st.currentSurah) }), 'info', 4000);
+        await downloadAudioBatch(st.currentAyahsData, (item) => `Surah_${st.currentSurah}_Ayah_${item.numberInSurah}`, () => token !== this.bulkDownloadToken);
     }
 }

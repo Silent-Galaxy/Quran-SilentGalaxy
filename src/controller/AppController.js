@@ -36,17 +36,10 @@ export class AppController {
 
     startUsageTracker() {
         this.destroy();
-        this.usageTimer = setInterval(() => {
-            const nextSec = this.state.get().appUsageSeconds + 1;
-            this.state.setState({ appUsageSeconds: nextSec });
-            this.statsView.updateTime(nextSec);
-        }, 1000);
+        this.usageTimer = setInterval(() => { const s = this.state.get().appUsageSeconds + 1; this.state.setState({ appUsageSeconds: s }); this.statsView.updateTime(s); }, 1000);
     }
 
-    destroy() {
-        clearInterval(this.usageTimer);
-        this.usageTimer = null;
-    }
+    destroy() { clearInterval(this.usageTimer); this.usageTimer = null; }
 
     bindClicks(map) {
         Object.entries(map).forEach(([id, fn]) => byId(id)?.addEventListener('click', fn));
@@ -76,6 +69,13 @@ export class AppController {
             if (e.target?.id === id || (id === 'settings-modal' && e.target?.closest?.('#close-settings-btn, #close-settings-x-btn'))) togglePopup(id, false);
         }));
         byId('marks-legend-bar')?.addEventListener('click', (e) => { if (e.target.closest('#close-marks-legend-btn')) this.settingsCtrl.setMarksLegend(false); });
+        byId('active-status-bar')?.addEventListener('click', (e) => {
+            const act = e.target?.closest?.('[data-status-action]')?.dataset.statusAction;
+            if (act === 'cycle-audio') this.settingsCtrl.cycleAudioMode();
+            else if (act === 'toggle-trans') this.settingsCtrl.toggleTranslationVisibility(!this.state.get().showTranslation);
+            else if (act === 'cycle-marks') this.settingsCtrl.cycleMarksMode();
+            else if (act === 'open-reading') { this.settingsCtrl.setSettingsTab('reading'); this.openPopup('settings-modal'); }
+        });
         this.surahCtrl.surahView.initScrollTracker();
         initTooltips();
         this.bindAyahListEvents();
@@ -116,18 +116,9 @@ export class AppController {
     bindDrawerEvents() {
         const searchEl = byId('surah-search');
         searchEl?.addEventListener('input', (e) => this.surahCtrl.filterSurahs(e.target.value));
-        this.bindClicks({
-            'close-drawer-btn': () => togglePopup('surah-drawer', false),
-            'clear-surah-search': () => { if (searchEl) searchEl.value = ''; this.surahCtrl.filterSurahs(''); searchEl?.focus(); }
-        });
-        document.querySelector('#surah-drawer .drawer-filter-chips')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.drawer-filter-btn[data-revelation-filter]');
-            if (btn) this.surahCtrl.setRevelationFilter(btn.dataset.revelationFilter, searchEl?.value || '');
-        });
-        byId('surah-list-container')?.addEventListener('click', (e) => {
-            const item = e.target.closest('[data-surah-number]');
-            if (item) { this.surahCtrl.loadSurah(Number(item.dataset.surahNumber), 0); togglePopup('surah-drawer', false); }
-        });
+        this.bindClicks({ 'close-drawer-btn': () => togglePopup('surah-drawer', false), 'clear-surah-search': () => { if (searchEl) searchEl.value = ''; this.surahCtrl.filterSurahs(''); searchEl?.focus(); } });
+        document.querySelector('#surah-drawer .drawer-filter-chips')?.addEventListener('click', (e) => { const btn = e.target.closest('.drawer-filter-btn[data-revelation-filter]'); if (btn) this.surahCtrl.setRevelationFilter(btn.dataset.revelationFilter, searchEl?.value || ''); });
+        byId('surah-list-container')?.addEventListener('click', (e) => { const item = e.target.closest('[data-surah-number]'); if (item) { this.surahCtrl.loadSurah(Number(item.dataset.surahNumber), 0); togglePopup('surah-drawer', false); } });
     }
 
     bindSettingsEvents() {
@@ -136,7 +127,7 @@ export class AppController {
         const onChange = {
             'ui-lang-select': (t) => this.settingsCtrl.setUiLanguage(t.value), 'trans-toggle': (t) => this.settingsCtrl.toggleTranslationVisibility(t.checked),
             'arabic-font-select': (t) => this.settingsCtrl.setArabicFont(t.value), 'trans-font-select': (t) => this.settingsCtrl.setTransFont(t.value),
-            'qari-select': (t) => this.settingsCtrl.setQari(t.value), 'spoken-trans-select': (t) => this.settingsCtrl.setSpokenTranslation(t.value), 'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
+            'qari-select': (t) => this.settingsCtrl.setQari(t.value), 'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
             'resume-on-start-toggle': (t) => this.settingsCtrl.setResumeOnStart(t.checked), 'track-reading-toggle': (t) => this.settingsCtrl.setTrackLastRead(t.checked),
             'auto-scroll-toggle': (t) => this.settingsCtrl.setAutoScroll(t.checked), 'marks-glow-toggle': (t) => this.settingsCtrl.setMarksGlow(t.checked),
             'marks-legend-toggle': (t) => this.settingsCtrl.setMarksLegend(t.checked),
@@ -162,6 +153,8 @@ export class AppController {
         if (chip) return this.settingsCtrl.setTranslationLangFilter(chip.dataset.transLang);
         const markMode = el.closest('[data-marks-mode]');
         if (markMode) return this.settingsCtrl.setMarksMode(markMode.dataset.marksMode);
+        const audioMode = el.closest('[data-audio-mode]');
+        if (audioMode) return this.settingsCtrl.setAudioMode(audioMode.dataset.audioMode);
         if (el.closest('#clear-trans-search')) { const inp = byId('trans-search-input'); if (inp) { inp.value = ''; inp.focus(); } return this.settingsCtrl.filterTranslations(''); }
         if (el.closest('#reset-trans-default-btn')) return this.settingsCtrl.resetDefaultTranslation();
         if (el.closest('#reset-mark-colors-btn')) return this.settingsCtrl.resetMarkColors();

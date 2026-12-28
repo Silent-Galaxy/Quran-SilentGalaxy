@@ -1,4 +1,4 @@
-import { ARABIC_FONTS, AVAILABLE_QARIS, AVAILABLE_TRANSLATIONS, DEFAULT_PREFERENCES, QARI_GROUPS, SPOKEN_TRANSLATIONS, THEME_SWATCHES, TRANS_FONTS } from '../model/ConfigModel.js';
+import { ARABIC_FONTS, AVAILABLE_QARIS, AVAILABLE_TRANSLATIONS, DEFAULT_PREFERENCES, QARI_GROUPS, THEME_SWATCHES, TRANS_FONTS } from '../model/ConfigModel.js';
 import { escapeHtml, formatArabicWithColoredSymbols, normalizeSearchText } from '../model/TajweedParserModel.js';
 import { byId } from './DomHelpers.js';
 import { buildSettingsShellHtml } from './SettingsTemplate.js';
@@ -12,13 +12,7 @@ export class SettingsView {
     }
 
     buildQariOptionsHtml() {
-        return QARI_GROUPS.map((grp) => {
-            const options = AVAILABLE_QARIS
-                .filter((q) => q.group === grp.id)
-                .map((q) => `<option value="${escapeHtml(q.id)}">${escapeHtml(q.label)}</option>`)
-                .join('');
-            return `<optgroup label="${escapeHtml(this.lang.t(grp.labelKey))}">${options}</optgroup>`;
-        }).join('');
+        return QARI_GROUPS.map((grp) => `<optgroup label="${escapeHtml(this.lang.t(grp.labelKey))}">${AVAILABLE_QARIS.filter((q) => q.group === grp.id).map((q) => `<option value="${escapeHtml(q.id)}">${escapeHtml(q.label)}</option>`).join('')}</optgroup>`).join('');
     }
 
     renderShell() {
@@ -33,7 +27,7 @@ export class SettingsView {
             arFontOpts: mapOpts(ARABIC_FONTS, 'value', 'label'),
             trFontOpts: mapOpts(TRANS_FONTS, 'value', 'label'),
             qariOpts: this.buildQariOptionsHtml(),
-            spokenTransOpts: SPOKEN_TRANSLATIONS.map((x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(this.lang.t(x.labelKey))}</option>`).join(''),
+            
             swatchesHtml,
             activeTab: this.activeTab,
             transQuery: escapeHtml(this.transQuery),
@@ -55,38 +49,23 @@ export class SettingsView {
         });
     }
 
-    setTranslationQuery(query, selectedTranslations) {
+    setTranslationQuery(query, selected) {
         this.transQuery = String(query || '');
-        const clearBtn = byId('clear-trans-search');
-        if (clearBtn) clearBtn.classList.toggle('visible', Boolean(this.transQuery.trim()));
-        this.renderTranslationCheckboxes(selectedTranslations);
+        byId('clear-trans-search')?.classList.toggle('visible', Boolean(this.transQuery.trim()));
+        this.renderTranslationCheckboxes(selected);
     }
 
-    setTranslationLangFilter(langCode, selectedTranslations) {
+    setTranslationLangFilter(langCode, selected) {
         this.transLangFilter = langCode || 'all';
-        document.querySelectorAll('#settings-modal-body [data-trans-lang]').forEach((btn) => {
-            btn.classList.toggle('active', btn.dataset.transLang === this.transLangFilter);
-        });
-        this.renderTranslationCheckboxes(selectedTranslations);
+        document.querySelectorAll('#settings-modal-body [data-trans-lang]').forEach((b) => b.classList.toggle('active', b.dataset.transLang === this.transLangFilter));
+        this.renderTranslationCheckboxes(selected);
     }
 
-    setTranslationSectionDisabled(disabled) {
-        const body = byId('trans-section-body');
-        if (body) body.classList.toggle('is-disabled', Boolean(disabled));
-    }
+    setTranslationSectionDisabled(disabled) { byId('trans-section-body')?.classList.toggle('is-disabled', Boolean(disabled)); }
 
     renderTranslationCheckboxes(selectedTranslations) {
-        const badge = byId('trans-active-badge');
-        if (badge) {
-            badge.textContent = this.lang.t('activeTransCount', {
-                count: this.lang.formatNumber(selectedTranslations.length)
-            });
-        }
-        const resetBtn = byId('reset-trans-default-btn');
-        if (resetBtn) {
-            const defId = DEFAULT_PREFERENCES.selectedTranslations[0];
-            resetBtn.disabled = selectedTranslations.length === 1 && selectedTranslations[0] === defId;
-        }
+        if (byId('trans-active-badge')) byId('trans-active-badge').textContent = this.lang.t('activeTransCount', { count: this.lang.formatNumber(selectedTranslations.length) });
+        if (byId('reset-trans-default-btn')) byId('reset-trans-default-btn').disabled = selectedTranslations.length === 1 && selectedTranslations[0] === DEFAULT_PREFERENCES.selectedTranslations[0];
 
         const container = byId('translations-checkbox-list');
         if (!container) return;
@@ -122,7 +101,7 @@ export class SettingsView {
             'ui-lang-select': state.uiLang, 'qari-select': state.qari,
             'arabic-font-select': state.arabicFont, 'trans-font-select': state.transFont,
             'ar-size-slider': state.arabicSize, 'trans-size-slider': state.transSize,
-            'brightness-slider': state.brightness, 'marks-scale-slider': state.marksScale, 'spoken-trans-select': state.spokenTranslation
+            'brightness-slider': state.brightness, 'marks-scale-slider': state.marksScale
         };
         const checks = {
             'trans-toggle': state.showTranslation, 'bismillah-toggle': state.playBismillahOnStart,
@@ -140,11 +119,22 @@ export class SettingsView {
         this.applyBrightness(state.brightness);
         this.applyQuranMarks(state);
         this.applyUiControls(state);
+        this.syncAudioMode(state);
     }
 
-    syncAutoScroll(enabled) {
-        const el = byId('auto-scroll-toggle');
-        if (el) el.checked = Boolean(enabled);
+    syncAutoScroll(enabled) { if (byId('auto-scroll-toggle')) byId('auto-scroll-toggle').checked = Boolean(enabled); }
+
+    syncAudioMode(state) {
+        const isBundled = state.qari === 'fa.hedayatfarfooladvand';
+        const activeMode = isBundled ? 'none' : (state.spokenTranslation || 'none');
+        document.querySelectorAll('#settings-modal-body [data-audio-mode]').forEach((b) => b.classList.toggle('active', !isBundled && b.dataset.audioMode === activeMode));
+        const box = byId('audio-mode-summary');
+        if (!box) return;
+        const qariShort = AVAILABLE_QARIS.find((q) => q.id === state.qari)?.short || state.qari;
+        if (isBundled) box.textContent = this.lang.t('audioNowBundled');
+        else if (activeMode === 'fa.fooladvand') box.textContent = this.lang.t('audioNowSequence', { qari: qariShort, trans: this.lang.t('spokenTransPlayingFooladvand') });
+        else if (activeMode === 'fa.makarem') box.textContent = this.lang.t('audioNowSequence', { qari: qariShort, trans: this.lang.t('spokenTransPlayingMakarem') });
+        else box.textContent = this.lang.t('audioNowArabic', { qari: qariShort });
     }
 
     applyTheme(themeName) {

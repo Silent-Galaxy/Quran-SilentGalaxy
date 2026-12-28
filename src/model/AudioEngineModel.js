@@ -86,6 +86,15 @@ export class AudioEngineModel {
         this.audio.currentTime = 0;
     }
 
+    clearSource() {
+        this.stopBismillah();
+        if (!this.audio) return;
+        this.audio.pause();
+        this.audio.currentTime = 0;
+        this.audio.removeAttribute('src');
+        this.audio.load?.();
+    }
+
     seekRatio(ratio) {
         if (!this.audio || !Number.isFinite(this.audio.duration) || this.audio.duration <= 0) return;
         const clamped = Math.min(1, Math.max(0, Number(ratio) || 0));
