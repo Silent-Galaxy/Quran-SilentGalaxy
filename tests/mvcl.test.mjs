@@ -5,6 +5,7 @@ import { fa } from '../src/language/fa.js';
 import { en } from '../src/language/en.js';
 import { ar } from '../src/language/ar.js';
 import { LanguageManager } from '../src/language/LanguageManager.js';
+import { AVAILABLE_QARIS, AVAILABLE_TRANSLATIONS, QARI_GROUPS } from '../src/model/ConfigModel.js';
 import { formatArabicWithColoredSymbols, normalizeSearchText } from '../src/model/TajweedParserModel.js';
 import { StorageModel } from '../src/model/StorageModel.js';
 import { AppStateModel } from '../src/model/AppStateModel.js';
@@ -141,4 +142,58 @@ test('All MVCL View and Controller modules load without syntax errors', () => {
     assert.equal(typeof SurahController, 'function');
     assert.equal(typeof PlayerController, 'function');
     assert.equal(typeof SettingsController, 'function');
+});
+
+test('ConfigModel provides 19 grouped Qaris and 22 translations', () => {
+    const validGroups = new Set(QARI_GROUPS.map((g) => g.id));
+    assert.equal(AVAILABLE_QARIS.length, 19);
+    assert.ok(AVAILABLE_QARIS.every((q) => validGroups.has(q.group)));
+    assert.equal(Object.keys(AVAILABLE_TRANSLATIONS).length, 22);
+});
+
+test('PlayerController plays Bismillah before Surah 2 Ayah 1 and skips Surah 9', async () => {
+    const storage = new StorageModel(createMemoryStorage());
+    const stateModel = new AppStateModel(storage);
+    const noop = () => {};
+    const stubView = { highlightAyah: noop, setCurrentAyahLabel: noop, setPlayingState: noop, updateLastReadBadge: noop, updateReadCount: noop, updateNetworkBytes: noop };
+    const events = [];
+    let endCb = null;
+    const mockAudio = {
+        isPaused: () => true,
+        hasSource: () => false,
+        isBismillahPlaying: () => false,
+        stopBismillah: noop,
+        stop: noop,
+        preload: noop,
+        playBismillah: async (u, _v, _r, onEnded) => { events.push(`bismillah:${u}`); endCb = onEnded; return 'playing'; },
+        playUrl: async (u) => { events.push(`ayah:${u}`); return true; }
+    };
+    const apiModel = { fetchBismillahAudio: async () => 'https://cdn/bis.mp3' };
+    const pc = new PlayerController({ stateModel, apiModel, audioModel: mockAudio, playerView: stubView, surahView: stubView, statsView: stubView, lang: new LanguageManager('fa'), surahController: {} });
+
+    stateModel.setState({ currentSurah: 2, currentAyahIndex: 0, currentAyahsData: [{ numberInSurah: 1, audio: 'https://cdn/a1.mp3' }] });
+    await pc.togglePlayPause();
+    assert.deepEqual(events, ['bismillah:https://cdn/bis.mp3']);
+    await endCb();
+    assert.deepEqual(events, ['bismillah:https://cdn/bis.mp3', 'ayah:https://cdn/a1.mp3']);
+
+    events.length = 0;
+    const pc9 = new PlayerController({ stateModel, apiModel, audioModel: mockAudio, playerView: stubView, surahView: stubView, statsView: stubView, lang: new LanguageManager('fa'), surahController: {} });
+    stateModel.setState({ currentSurah: 9, currentAyahIndex: 0, currentAyahsData: [{ numberInSurah: 1, audio: 'https://cdn/t1.mp3' }] });
+    await pc9.togglePlayPause();
+    assert.deepEqual(events, ['ayah:https://cdn/t1.mp3']);
+});
+
+test('SettingsController resets multi-selected translations back to default', () => {
+    const stateModel = new AppStateModel(new StorageModel(createMemoryStorage()));
+    stateModel.setState({ selectedTranslations: ['fa.ansarian', 'en.sahih'] });
+    let loadedSurah = 0;
+    const sc = new SettingsController({
+        stateModel,
+        settingsView: { renderTranslationCheckboxes: () => {} },
+        surahController: { loadSurah: (s) => { loadedSurah = s; } }
+    });
+    sc.resetDefaultTranslation();
+    assert.deepEqual(stateModel.get().selectedTranslations, ['fa.ansarian']);
+    assert.equal(loadedSurah, 1);
 });

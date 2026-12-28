@@ -1,6 +1,7 @@
 import { PLAYBACK_RATES } from '../model/ConfigModel.js';
 import { STORAGE_KEYS } from '../model/StorageModel.js';
-import { showToast } from '../view/DomHelpers.js';
+import { downloadAudioBatch, showToast, triggerFileDownload } from '../view/DomHelpers.js';
+import { BismillahManager } from './BismillahManager.js';
 
 export class PlayerController {
     constructor({ stateModel, apiModel, audioModel, playerView, surahView, statsView, lang, surahController }) {
@@ -13,6 +14,13 @@ export class PlayerController {
         this.lang = lang;
         this.surahController = surahController;
         this.bulkDownloadToken = 0;
+        this.bismillah = new BismillahManager({
+            state: stateModel,
+            api: apiModel,
+            audio: audioModel,
+            lang,
+            onStartAyah: () => this.playAyahByIndex(this.state.get().currentAyahIndex)
+        });
     }
 
     init() {
@@ -26,60 +34,52 @@ export class PlayerController {
         this.playerView.updateVolumeUI(st.volume, this.audio.isMuted());
     }
 
-    async playStartupBismillah() {
-        const st = this.state.get();
-        if (!st.playBismillahOnStart || !this.api) return;
-        try {
-            const url = await this.api.fetchBismillahAudio(st.qari);
-            if (!this.state.get().playBismillahOnStart || this.audio.hasSource()) return;
-            const status = await this.audio.playBismillah(url, st.volume, st.playbackRate);
-            if (status === 'blocked') {
-                showToast(this.lang.t('toastBismillahPrompt'), 'info', 4000);
-                const resumeOnce = () => {
-                    const cur = this.state.get();
-                    if (cur.playBismillahOnStart && !this.audio.hasSource()) {
-                        this.audio.playBismillah(url, cur.volume, cur.playbackRate);
-                    }
-                };
-                document.addEventListener('pointerdown', resumeOnce, { once: true });
-            }
-        } catch {
-            /* عدم اختلال در بارگذاری اصلی در صورت خطای شبکه */
-        }
+    playStartupBismillah() {
+        return this.bismillah.playOnStartup();
     }
 
     async playAyahByIndex(index) {
+        this.bismillah.clearPendingResume();
         const st = this.state.get();
         if (index < 0 || index >= st.currentAyahsData.length) return;
-
+        if (index === 0 && !this.audio.hasSource() && this.bismillah.needsAtStart(st)) {
+            this.playerView.setPlayingState(true);
+            await this.bismillah.recite(true);
+            return;
+        }
+        this.bismillah.markHandled();
         const ayah = st.currentAyahsData[index];
         this.state.setState({ currentAyahIndex: index });
         this.surahView.highlightAyah(index, st.autoScroll);
         this.playerView.setCurrentAyahLabel(ayah.numberInSurah);
-
         const ok = await this.audio.playUrl(ayah.audio, st.volume, st.playbackRate);
         this.playerView.setPlayingState(ok);
         if (!ok) return;
-
         const nextAyah = st.currentAyahsData[index + 1];
         if (nextAyah?.audio) this.audio.preload(nextAyah.audio);
-
         this.state.saveBookmark(st.currentSurah, ayah.numberInSurah);
         this.surahView.updateLastReadBadge(this.state.get().lastReadBookmark, st.surahsMeta);
-
-        const readCount = this.state.incrementAyahsRead();
-        this.statsView.updateReadCount(readCount);
-        const bytes = this.state.addNetworkBytes(120 * 1024);
-        this.statsView.updateNetworkBytes(bytes);
+        this.statsView.updateReadCount(this.state.incrementAyahsRead());
+        this.statsView.updateNetworkBytes(this.state.addNetworkBytes(120 * 1024));
     }
 
     async togglePlayPause() {
+        this.bismillah.clearPendingResume();
+        if (this.bismillah.isPlaying()) {
+            if (this.bismillah.isWaitingThenStart()) { this.stop(); return; }
+            this.bismillah.setWaitingThenStart(true);
+            this.playerView.setPlayingState(true);
+            return;
+        }
         if (this.audio.isPaused()) {
-            if (!this.audio.hasSource()) {
-                await this.playAyahByIndex(this.state.get().currentAyahIndex);
+            const st = this.state.get();
+            if (!this.audio.hasSource() && this.bismillah.needsAtStart(st)) {
+                this.playerView.setPlayingState(true);
+                await this.bismillah.recite(true);
+            } else if (!this.audio.hasSource()) {
+                await this.playAyahByIndex(st.currentAyahIndex);
             } else {
-                const ok = await this.audio.resume();
-                this.playerView.setPlayingState(ok);
+                this.playerView.setPlayingState(await this.audio.resume());
             }
         } else {
             this.audio.pause();
@@ -88,6 +88,7 @@ export class PlayerController {
     }
 
     stop() {
+        this.bismillah.cancel();
         this.audio.stop();
         this.playerView.setPlayingState(false);
     }
@@ -159,32 +160,22 @@ export class PlayerController {
     }
 
     downloadAyahAudio(url, fileName) {
-        if (!url) return;
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${fileName}.mp3`;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        triggerFileDownload(url, fileName);
     }
 
     async downloadFullSurahAudio() {
         const st = this.state.get();
         const ayahs = st.currentAyahsData;
         if (!ayahs.length) return;
-
         const token = ++this.bulkDownloadToken;
         showToast(this.lang.t('toastBulkDownloadStart', {
             count: this.lang.formatNumber(ayahs.length),
             surah: this.lang.formatNumber(st.currentSurah)
         }), 'info', 4000);
-
-        for (const item of ayahs) {
-            if (token !== this.bulkDownloadToken) break;
-            this.downloadAyahAudio(item.audio, `Surah_${st.currentSurah}_Ayah_${item.numberInSurah}`);
-            await new Promise((r) => setTimeout(r, 650));
-        }
+        await downloadAudioBatch(
+            ayahs,
+            (item) => `Surah_${st.currentSurah}_Ayah_${item.numberInSurah}`,
+            () => token !== this.bulkDownloadToken
+        );
     }
 }

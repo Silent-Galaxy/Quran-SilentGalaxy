@@ -1,22 +1,27 @@
 /* کنترل‌های فرم، سوییچ، اسلایدر و انتخابگر تم Material 3 */
 .trans-checkbox-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
     gap: 8px;
     margin-top: 8px;
+    max-height: 230px;
+    overflow-y: auto;
+    padding-inline-end: 4px;
 }
 
 .trans-check-card {
     display: flex;
     align-items: center;
     gap: 8px;
+    min-height: 44px;
     background: var(--surface);
+    color: var(--on-surface);
     padding: 8px 12px;
-    border-radius: var(--radius-sm);
+    border-radius: 12px;
     border: 1px solid var(--outline-variant);
     cursor: pointer;
     font-size: 0.82rem;
-    transition: all 0.2s;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
     user-select: none;
 }
 .trans-check-card:hover { border-color: var(--primary); }
@@ -24,10 +29,13 @@
     accent-color: var(--primary);
     width: 17px;
     height: 17px;
+    flex-shrink: 0;
     cursor: pointer;
 }
+.trans-card-name { flex: 1; line-height: 1.4; }
 .trans-check-card.checked {
-    background: var(--active-ayah-bg);
+    background: var(--primary-container);
+    color: var(--on-primary-container);
     border-color: var(--primary);
     font-weight: 600;
 }
@@ -104,18 +112,21 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
 .m3-select, .m3-input {
     width: 100%;
     padding: 9px 12px;
-    border-radius: var(--radius-sm);
+    border-radius: 12px;
     border: 1px solid var(--outline-variant);
     background: var(--surface);
     color: var(--on-surface);
     font-family: var(--font-fa);
     font-size: 0.86rem;
     outline: none;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
     margin-top: 4px;
 }
 .m3-select { cursor: pointer; }
-.m3-select:focus, .m3-input:focus { border-color: var(--primary); }
+.m3-select:focus, .m3-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--active-ayah-bg);
+}
 
 .theme-swatches { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
 .swatch {

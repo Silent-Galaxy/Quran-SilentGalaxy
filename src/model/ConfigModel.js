@@ -15,16 +15,43 @@ export const AVAILABLE_TRANSLATIONS = {
     'fa.safavi': { name: 'سید محمدرضا صفوی', lang: 'fa', dir: 'rtl' },
     'fa.gharaati': { name: 'محسن قرائتی', lang: 'fa', dir: 'rtl' },
     'ar.muyassar': { name: 'التفسير الميسر (عربی)', lang: 'ar', dir: 'rtl' },
+    'ar.jalalayn': { name: 'تفسير الجلالين (عربی)', lang: 'ar', dir: 'rtl' },
     'en.sahih': { name: 'English (Saheeh International)', lang: 'en', dir: 'ltr' },
-    'en.yusufali': { name: 'English (Abdullah Yusuf Ali)', lang: 'en', dir: 'ltr' }
+    'en.qarai': { name: 'English (Ali Quli Qarai)', lang: 'en', dir: 'ltr' },
+    'en.shakir': { name: 'English (M. H. Shakir)', lang: 'en', dir: 'ltr' },
+    'en.yusufali': { name: 'English (Abdullah Yusuf Ali)', lang: 'en', dir: 'ltr' },
+    'en.pickthall': { name: 'English (Pickthall)', lang: 'en', dir: 'ltr' },
+    'en.hilali': { name: 'English (Hilali & Khan)', lang: 'en', dir: 'ltr' },
+    'en.transliteration': { name: 'آوانویسی لاتین (Transliteration)', lang: 'en', dir: 'ltr' }
 };
 
+export const QARI_GROUPS = [
+    { id: 'featured', labelKey: 'qariGroupFeatured' },
+    { id: 'mujawwad', labelKey: 'qariGroupMujawwad' },
+    { id: 'murattal', labelKey: 'qariGroupMurattal' },
+    { id: 'bilingual', labelKey: 'qariGroupBilingual' }
+];
+
 export const AVAILABLE_QARIS = [
-    { id: 'ar.alafasy', label: 'مشاری راشد العفاسی (استاندارد جهانی)', short: 'مشاری العفاسی' },
-    { id: 'ar.abdulbasitmujawwad', label: 'عبدالباسط مجود', short: 'عبدالباسط مجود' },
-    { id: 'ar.minshawi', label: 'محمد صدیق منشاوی', short: 'محمد صدیق منشاوی' },
-    { id: 'ar.saoodshuraym', label: 'سعود الشریم', short: 'سعود الشریم' },
-    { id: 'ar.parhizgar', label: 'شهریار پرهیزگار (آموزشی)', short: 'شهریار پرهیزگار' }
+    { id: 'ar.alafasy', group: 'featured', label: 'مشاری راشد العفاسی (استاندارد جهانی)', short: 'مشاری العفاسی' },
+    { id: 'ar.parhizgar', group: 'featured', label: 'استاد شهریار پرهیزگار (آموزشی)', short: 'شهریار پرهیزگار' },
+    { id: 'ar.husary', group: 'featured', label: 'محمود خلیل الحصری (مرتل آموزشی)', short: 'الحصری مرتل' },
+    { id: 'ar.abdulbasitmurattal', group: 'featured', label: 'عبدالباسط عبدالصمد (مرتل)', short: 'عبدالباسط مرتل' },
+    { id: 'ar.minshawi', group: 'featured', label: 'محمد صدیق منشاوی (مرتل)', short: 'منشاوی مرتل' },
+    { id: 'ar.abdulbasitmujawwad', group: 'mujawwad', label: 'عبدالباسط عبدالصمد (مجود)', short: 'عبدالباسط مجود' },
+    { id: 'ar.minshawimujawwad', group: 'mujawwad', label: 'محمد صدیق منشاوی (مجود)', short: 'منشاوی مجود' },
+    { id: 'ar.husarymujawwad', group: 'mujawwad', label: 'محمود خلیل الحصری (مجود)', short: 'الحصری مجود' },
+    { id: 'ar.abdurrahmaansudais', group: 'murattal', label: 'عبدالرحمن السدیس', short: 'عبدالرحمن السدیس' },
+    { id: 'ar.saoodshuraym', group: 'murattal', label: 'سعود الشریم', short: 'سعود الشریم' },
+    { id: 'ar.mahermuaiqly', group: 'murattal', label: 'ماهر المعیقلی', short: 'ماهر المعیقلی' },
+    { id: 'ar.shaatree', group: 'murattal', label: 'ابوبکر الشاطری', short: 'ابوبکر الشاطری' },
+    { id: 'ar.hudhaify', group: 'murattal', label: 'علی الحذیفی', short: 'علی الحذیفی' },
+    { id: 'ar.ahmedajamy', group: 'murattal', label: 'احمد بن علی العجمی', short: 'احمد العجمی' },
+    { id: 'ar.muhammadjibreel', group: 'murattal', label: 'محمد جبرئیل', short: 'محمد جبرئیل' },
+    { id: 'ar.muhammadayyoub', group: 'murattal', label: 'محمد ایوب', short: 'محمد ایوب' },
+    { id: 'ar.hanirifai', group: 'murattal', label: 'هانی الرفاعی', short: 'هانی الرفاعی' },
+    { id: 'ar.abdullahbasfar', group: 'murattal', label: 'عبدالله بصفر', short: 'عبدالله بصفر' },
+    { id: 'fa.hedayatfarfooladvand', group: 'bilingual', label: 'تلاوت + ترجمه گویای فارسی (فولادوند)', short: 'گویای فارسی' }
 ];
 
 export const ARABIC_FONTS = [

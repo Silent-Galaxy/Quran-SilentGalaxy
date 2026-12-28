@@ -30,7 +30,7 @@ export class AppController {
     }
 
     startUsageTracker() {
-        if (this.usageTimer) clearInterval(this.usageTimer);
+        this.destroy();
         this.usageTimer = setInterval(() => {
             const nextSec = this.state.get().appUsageSeconds + 1;
             this.state.setState({ appUsageSeconds: nextSec });
@@ -39,10 +39,13 @@ export class AppController {
     }
 
     destroy() {
-        if (this.usageTimer) {
-            clearInterval(this.usageTimer);
-            this.usageTimer = null;
-        }
+        if (!this.usageTimer) return;
+        clearInterval(this.usageTimer);
+        this.usageTimer = null;
+    }
+
+    bindClicks(map) {
+        Object.entries(map).forEach(([id, fn]) => byId(id)?.addEventListener('click', fn));
     }
 
     openPopup(id) {
@@ -56,20 +59,17 @@ export class AppController {
     }
 
     bindGlobalEvents() {
-        byId('drawer-open-btn')?.addEventListener('click', () => this.openPopup('surah-drawer'));
-        byId('stats-open-btn')?.addEventListener('click', () => this.openPopup('stats-modal'));
-        byId('settings-open-btn')?.addEventListener('click', () => this.openPopup('settings-modal'));
-
-        ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => {
-            byId(id)?.addEventListener('click', (e) => {
-                if (e.target.id === id) togglePopup(id, false);
-            });
+        this.bindClicks({
+            'drawer-open-btn': () => this.openPopup('surah-drawer'),
+            'stats-open-btn': () => this.openPopup('stats-modal'),
+            'settings-open-btn': () => this.openPopup('settings-modal'),
+            'prev-surah-btn': () => this.surahCtrl.navigateSurah(-1),
+            'next-surah-btn': () => this.surahCtrl.navigateSurah(1),
+            'last-read-badge': () => this.surahCtrl.resumeLastRead()
         });
-
-        byId('prev-surah-btn')?.addEventListener('click', () => this.surahCtrl.navigateSurah(-1));
-        byId('next-surah-btn')?.addEventListener('click', () => this.surahCtrl.navigateSurah(1));
-        byId('last-read-badge')?.addEventListener('click', () => this.surahCtrl.resumeLastRead());
-
+        ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => {
+            byId(id)?.addEventListener('click', (e) => { if (e.target.id === id) togglePopup(id, false); });
+        });
         this.bindAyahListEvents();
         this.bindPlayerEvents();
         this.bindDrawerEvents();
@@ -83,30 +83,28 @@ export class AppController {
             const btn = e.target.closest('[data-action]');
             if (!btn) return;
             const index = Number(btn.dataset.index);
-            const action = btn.dataset.action;
-            if (action === 'play-ayah') this.playerCtrl.playAyahByIndex(index);
-            else if (action === 'copy-ayah') this.surahCtrl.copyAyah(index);
-            else if (action === 'download-ayah') {
-                const st = this.state.get();
-                const ayah = st.currentAyahsData[index];
-                if (ayah) this.playerCtrl.downloadAyahAudio(ayah.audio, `Surah_${st.currentSurah}_Ayah_${ayah.numberInSurah}`);
-            }
+            const { action } = btn.dataset;
+            if (action === 'play-ayah') return this.playerCtrl.playAyahByIndex(index);
+            if (action === 'copy-ayah') return this.surahCtrl.copyAyah(index);
+            const st = this.state.get();
+            const ayah = action === 'download-ayah' && st.currentAyahsData[index];
+            if (ayah) this.playerCtrl.downloadAyahAudio(ayah.audio, `Surah_${st.currentSurah}_Ayah_${ayah.numberInSurah}`);
         });
     }
 
     bindPlayerEvents() {
-        ['single', 'surah', 'khatm'].forEach((mode) => {
-            byId(`mode-${mode}`)?.addEventListener('click', () => this.playerCtrl.setPlayMode(mode));
+        ['single', 'surah', 'khatm'].forEach((m) => byId(`mode-${m}`)?.addEventListener('click', () => this.playerCtrl.setPlayMode(m)));
+        this.bindClicks({
+            'playback-rate-btn': () => this.playerCtrl.cyclePlaybackRate(),
+            'mute-btn': () => this.playerCtrl.toggleMute(),
+            'stop-audio-btn': () => this.playerCtrl.stop(),
+            'play-pause-btn': () => this.playerCtrl.togglePlayPause(),
+            'prev-ayah-btn': () => this.playerCtrl.playPrev(),
+            'next-ayah-btn': () => this.playerCtrl.playNext(),
+            'download-surah-btn': () => this.playerCtrl.downloadFullSurahAudio(),
+            'auto-scroll-btn': () => this.playerCtrl.toggleAutoScroll()
         });
-        byId('playback-rate-btn')?.addEventListener('click', () => this.playerCtrl.cyclePlaybackRate());
-        byId('mute-btn')?.addEventListener('click', () => this.playerCtrl.toggleMute());
         byId('volume-slider')?.addEventListener('input', (e) => this.playerCtrl.setVolume(e.target.value));
-        byId('stop-audio-btn')?.addEventListener('click', () => this.playerCtrl.stop());
-        byId('play-pause-btn')?.addEventListener('click', () => this.playerCtrl.togglePlayPause());
-        byId('prev-ayah-btn')?.addEventListener('click', () => this.playerCtrl.playPrev());
-        byId('next-ayah-btn')?.addEventListener('click', () => this.playerCtrl.playNext());
-        byId('download-surah-btn')?.addEventListener('click', () => this.playerCtrl.downloadFullSurahAudio());
-        byId('auto-scroll-btn')?.addEventListener('click', () => this.playerCtrl.toggleAutoScroll());
     }
 
     bindDrawerEvents() {
@@ -118,7 +116,7 @@ export class AppController {
             this.surahCtrl.filterSurahs('');
             searchEl?.focus();
         });
-        document.querySelector('.drawer-filter-chips')?.addEventListener('click', (e) => {
+        document.querySelector('#surah-drawer .drawer-filter-chips')?.addEventListener('click', (e) => {
             const btn = e.target.closest('.drawer-filter-btn[data-revelation-filter]');
             if (btn) this.surahCtrl.setRevelationFilter(btn.dataset.revelationFilter, searchEl?.value || '');
         });
@@ -133,62 +131,61 @@ export class AppController {
     bindSettingsEvents() {
         const body = byId('settings-modal-body');
         if (!body) return;
+        const onChange = {
+            'ui-lang-select': (t) => this.settingsCtrl.setUiLanguage(t.value),
+            'trans-toggle': (t) => this.settingsCtrl.toggleTranslationVisibility(t.checked),
+            'arabic-font-select': (t) => this.settingsCtrl.setArabicFont(t.value),
+            'trans-font-select': (t) => this.settingsCtrl.setTransFont(t.value),
+            'qari-select': (t) => this.settingsCtrl.setQari(t.value),
+            'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked)
+        };
+        const onInput = {
+            'ar-size-slider': (t) => this.settingsCtrl.setFontSize('ar', t.value),
+            'trans-size-slider': (t) => this.settingsCtrl.setFontSize('trans', t.value),
+            'brightness-slider': (t) => this.settingsCtrl.setBrightness(t.value),
+            'trans-search-input': (t) => this.settingsCtrl.filterTranslations(t.value)
+        };
+        body.addEventListener('change', ({ target: t }) => (t.closest('#translations-checkbox-list') && t.type === 'checkbox'
+            ? this.settingsCtrl.toggleTranslation(t.value, t.checked) : onChange[t.id]?.(t)));
+        body.addEventListener('input', ({ target: t }) => onInput[t.id]?.(t));
+        body.addEventListener('click', (e) => this.handleSettingsClick(e));
+    }
 
-        body.addEventListener('change', (e) => {
-            const t = e.target;
-            if (t.id === 'ui-lang-select') this.settingsCtrl.setUiLanguage(t.value);
-            else if (t.id === 'trans-toggle') this.settingsCtrl.toggleTranslationVisibility(t.checked);
-            else if (t.id === 'arabic-font-select') this.settingsCtrl.setArabicFont(t.value);
-            else if (t.id === 'trans-font-select') this.settingsCtrl.setTransFont(t.value);
-            else if (t.id === 'qari-select') this.settingsCtrl.setQari(t.value);
-            else if (t.id === 'bismillah-toggle') this.settingsCtrl.setPlayBismillah(t.checked);
-            else if (t.closest('#translations-checkbox-list') && t.type === 'checkbox') {
-                this.settingsCtrl.toggleTranslation(t.value, t.checked);
-            }
-        });
-
-        body.addEventListener('input', (e) => {
-            const t = e.target;
-            if (t.id === 'ar-size-slider') this.settingsCtrl.setFontSize('ar', t.value);
-            else if (t.id === 'trans-size-slider') this.settingsCtrl.setFontSize('trans', t.value);
-            else if (t.id === 'brightness-slider') this.settingsCtrl.setBrightness(t.value);
-        });
-
-        body.addEventListener('click', (e) => {
-            const swatch = e.target.closest('.swatch[data-theme-value]');
-            if (swatch) return this.settingsCtrl.setTheme(swatch.dataset.themeValue);
-            if (e.target.id === 'reset-factory-btn') return this.settingsCtrl.resetFactory(this.playerCtrl);
-            if (e.target.id === 'close-settings-btn') return togglePopup('settings-modal', false);
-        });
+    handleSettingsClick(e) {
+        const tab = e.target.closest('[data-settings-tab]');
+        if (tab) return this.settingsCtrl.setSettingsTab(tab.dataset.settingsTab);
+        const chip = e.target.closest('[data-trans-lang]');
+        if (chip) return this.settingsCtrl.setTranslationLangFilter(chip.dataset.transLang);
+        if (e.target.closest('#clear-trans-search')) {
+            const el = byId('trans-search-input');
+            if (el) { el.value = ''; el.focus(); }
+            return this.settingsCtrl.filterTranslations('');
+        }
+        if (e.target.closest('#reset-trans-default-btn')) return this.settingsCtrl.resetDefaultTranslation();
+        const swatch = e.target.closest('.swatch[data-theme-value]');
+        if (swatch) return this.settingsCtrl.setTheme(swatch.dataset.themeValue);
+        if (e.target.closest('#reset-factory-btn')) return this.settingsCtrl.resetFactory(this.playerCtrl);
+        if (e.target.closest('#close-settings-btn, #close-settings-x-btn')) togglePopup('settings-modal', false);
     }
 
     bindStatsEvents() {
-        byId('stats-modal-body')?.addEventListener('click', (e) => {
-            if (e.target.id === 'reset-stats-btn') {
-                this.state.resetStats();
-                this.statsView.updateAll(this.state.get(), this.surahCtrl.api.getCacheCount());
-                showToast(this.lang.t('toastStatsReset'), 'info');
-            } else if (e.target.id === 'close-stats-btn') {
-                togglePopup('stats-modal', false);
-            }
+        byId('stats-modal-body')?.addEventListener('click', ({ target }) => {
+            if (target.id === 'close-stats-btn') return togglePopup('stats-modal', false);
+            if (target.id !== 'reset-stats-btn') return;
+            this.state.resetStats();
+            this.statsView.updateAll(this.state.get(), this.surahCtrl.api.getCacheCount());
+            showToast(this.lang.t('toastStatsReset'), 'info');
         });
     }
 
     bindKeyboardShortcuts() {
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') return closeAllPopups();
-
-            const tag = e.target?.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-            if (e.code === 'Space') {
-                e.preventDefault();
-                this.playerCtrl.togglePlayPause();
-            } else if (e.key === 'ArrowRight') {
-                document.documentElement.dir === 'rtl' ? this.playerCtrl.playPrev() : this.playerCtrl.playNext();
-            } else if (e.key === 'ArrowLeft') {
-                document.documentElement.dir === 'rtl' ? this.playerCtrl.playNext() : this.playerCtrl.playPrev();
-            }
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) return;
+            if (e.code === 'Space') { e.preventDefault(); return this.playerCtrl.togglePlayPause(); }
+            const isRtl = document.documentElement.dir === 'rtl';
+            if (e.key === 'ArrowRight') isRtl ? this.playerCtrl.playPrev() : this.playerCtrl.playNext();
+            else if (e.key === 'ArrowLeft') isRtl ? this.playerCtrl.playNext() : this.playerCtrl.playPrev();
         });
     }
 }

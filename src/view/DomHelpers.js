@@ -49,3 +49,23 @@ export function closeAllPopups() {
         el.setAttribute('aria-hidden', 'true');
     });
 }
+
+export function triggerFileDownload(url, fileName) {
+    if (!url || typeof document === 'undefined') return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${fileName}.mp3`;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+export async function downloadAudioBatch(items, buildFileName, isCancelled, delayMs = 650) {
+    for (const item of items) {
+        if (isCancelled?.()) break;
+        triggerFileDownload(item.audio, buildFileName(item));
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+}

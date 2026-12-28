@@ -89,7 +89,11 @@ export class AudioEngineModel {
         this.preloader.src = url;
     }
 
-    async playBismillah(url, volume = 1, rate = 1) {
+    isBismillahPlaying() {
+        return Boolean(this.startupAudio && !this.startupAudio.paused && !this.startupAudio.ended);
+    }
+
+    async playBismillah(url, volume = 1, rate = 1, onEnded = null) {
         if (typeof Audio === 'undefined' || !url) return 'error';
         this.stopBismillah();
         const audio = new Audio(url);
@@ -97,10 +101,17 @@ export class AudioEngineModel {
         audio.muted = audio.volume === 0;
         audio.playbackRate = Number(rate) || 1;
         this.startupAudio = audio;
+        audio.addEventListener('ended', () => {
+            if (this.startupAudio === audio) {
+                this.startupAudio = null;
+                onEnded?.();
+            }
+        });
         try {
             await audio.play();
             return 'playing';
         } catch (err) {
+            if (this.startupAudio === audio) this.startupAudio = null;
             return err?.name === 'NotAllowedError' ? 'blocked' : 'error';
         }
     }

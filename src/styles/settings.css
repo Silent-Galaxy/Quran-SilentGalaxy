@@ -1,0 +1,153 @@
+/* تب‌های Material Design 3، پیش‌نمایش زنده و فیلتر ترجمه‌ها */
+#settings-modal .modal-body {
+    max-width: 580px;
+}
+
+.modal-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.modal-header-bar .modal-title { margin-bottom: 0; }
+
+.m3-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--surface-variant);
+    padding: 4px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+}
+
+.m3-tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--on-surface-variant);
+    padding: 8px 6px;
+    border-radius: 12px;
+    font-family: var(--font-fa);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.2s, color 0.2s;
+}
+.m3-tab-btn:hover:not(.active) {
+    background: rgba(128, 128, 128, 0.12);
+    color: var(--on-surface);
+}
+.m3-tab-btn.active {
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--elevation-1);
+}
+
+.m3-tab-panel { display: none; }
+.m3-tab-panel.active { display: block; }
+
+.trans-section-body {
+    transition: opacity 0.2s ease;
+}
+.trans-section-body.is-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.trans-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0;
+}
+.trans-toolbar .search-input-wrap { margin: 0; }
+
+.trans-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.trans-filter-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.trans-reset-btn {
+    border: 1px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--primary);
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-family: var(--font-fa);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.trans-reset-btn:hover:not(:disabled) {
+    background: var(--active-ayah-bg);
+    border-color: var(--primary);
+}
+.trans-reset-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.trans-lang-pill {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: var(--surface-variant);
+    color: var(--primary);
+    flex-shrink: 0;
+}
+.trans-check-card.checked .trans-lang-pill {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.trans-empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 18px 8px;
+    margin: 0;
+}
+
+.m3-preview-card {
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--elevation-1);
+}
+
+.m3-preview-ar {
+    font-family: var(--font-ar);
+    font-size: var(--arabic-size);
+    line-height: 1.95;
+    text-align: right;
+    direction: rtl;
+    margin-bottom: 6px;
+}
+
+.m3-preview-tr {
+    font-family: var(--font-trans);
+    font-size: var(--trans-size);
+    color: var(--on-surface-variant);
+    line-height: 1.7;
+}
+
+@media (max-width: 480px) {
+    .m3-tab-btn { font-size: 0.72rem; padding: 8px 4px; }
+    .trans-checkbox-grid { grid-template-columns: 1fr; }
+}

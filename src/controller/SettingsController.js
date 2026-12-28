@@ -1,3 +1,4 @@
+import { DEFAULT_PREFERENCES } from '../model/ConfigModel.js';
 import { STORAGE_KEYS } from '../model/StorageModel.js';
 import { showToast } from '../view/DomHelpers.js';
 
@@ -39,6 +40,27 @@ export class SettingsController {
         this.refreshLocalizedViews();
     }
 
+    setSettingsTab(tabId) {
+        this.settingsView.setActiveTab(tabId);
+    }
+
+    filterTranslations(query) {
+        this.settingsView.setTranslationQuery(query, this.state.get().selectedTranslations);
+    }
+
+    setTranslationLangFilter(langCode) {
+        this.settingsView.setTranslationLangFilter(langCode, this.state.get().selectedTranslations);
+    }
+
+    resetDefaultTranslation() {
+        const st = this.state.get();
+        const def = [...DEFAULT_PREFERENCES.selectedTranslations];
+        if (st.selectedTranslations.length === 1 && st.selectedTranslations[0] === def[0]) return;
+        this.state.setPreference('selectedTranslations', STORAGE_KEYS.SELECTED_TRANS, def, true);
+        this.settingsView.renderTranslationCheckboxes(def);
+        this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex);
+    }
+
     toggleTranslation(id, isChecked) {
         const st = this.state.get();
         let next = [...st.selectedTranslations];
@@ -62,6 +84,7 @@ export class SettingsController {
     toggleTranslationVisibility(show) {
         this.state.setPreference('showTranslation', STORAGE_KEYS.SHOW_TRANS, show);
         this.surahView.setTranslationVisibility(show);
+        this.settingsView.setTranslationSectionDisabled(!show);
     }
 
     setPlayBismillah(enabled) {
@@ -91,6 +114,7 @@ export class SettingsController {
 
     setQari(qariId) {
         const st = this.state.get();
+        this.audio?.stopBismillah();
         this.state.setPreference('qari', STORAGE_KEYS.QARI, qariId);
         this.playerView.setQariLabel(qariId);
         this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex);
