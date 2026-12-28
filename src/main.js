@@ -8,10 +8,10 @@ import { PlayerView } from './view/PlayerView.js';
 import { SettingsView } from './view/SettingsView.js';
 import { StatsView } from './view/StatsView.js';
 import { SurahView } from './view/SurahView.js';
-import { AppController } from './controller/AppController.js';
-import { PlayerController } from './controller/PlayerController.js';
-import { SettingsController } from './controller/SettingsController.js';
-import { SurahController } from './controller/SurahController.js';
+import { AppController } from './controller/AppController.js?v=3.1.1';
+import { PlayerController } from './controller/PlayerController.js?v=3.1.1';
+import { SettingsController } from './controller/SettingsController.js?v=3.1.1';
+import { SurahController } from './controller/SurahController.js?v=3.1.1';
 
 function createApplication() {
     const storageModel = new StorageModel();
@@ -74,12 +74,17 @@ function createApplication() {
     });
 }
 
-function startApp() {
+async function startApp() {
     try {
         const app = createApplication();
-        app.bootstrap();
+        await app.bootstrap();
     } catch (err) {
         console.error('Quran Pro bootstrap failed:', err);
+        const box = document.getElementById('file-protocol-warning');
+        if (box) {
+            box.style.display = 'block';
+            box.textContent = `خطای اجرای برنامه: ${err?.message || err}`;
+        }
     }
 }
 
