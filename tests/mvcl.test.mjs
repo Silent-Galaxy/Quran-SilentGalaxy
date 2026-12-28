@@ -9,6 +9,15 @@ import { formatArabicWithColoredSymbols, normalizeSearchText } from '../src/mode
 import { StorageModel } from '../src/model/StorageModel.js';
 import { AppStateModel } from '../src/model/AppStateModel.js';
 import { QuranApiModel } from '../src/model/QuranApiModel.js';
+import { SurahView } from '../src/view/SurahView.js';
+import { PlayerView } from '../src/view/PlayerView.js';
+import { DrawerView } from '../src/view/DrawerView.js';
+import { SettingsView } from '../src/view/SettingsView.js';
+import { StatsView } from '../src/view/StatsView.js';
+import { AppController } from '../src/controller/AppController.js';
+import { SurahController } from '../src/controller/SurahController.js';
+import { PlayerController } from '../src/controller/PlayerController.js';
+import { SettingsController } from '../src/controller/SettingsController.js';
 
 function createMemoryStorage() {
     const map = new Map();
@@ -120,4 +129,16 @@ test('QuranApiModel fetches and caches Bismillah audio per Qari', async () => {
     assert.equal(calls, 1);
     assert.equal(first, 'https://example.com/bismillah.mp3');
     assert.equal(second, first);
+});
+
+test('All MVCL View and Controller modules load without syntax errors', () => {
+    assert.equal(typeof SurahView, 'function');
+    assert.equal(typeof PlayerView, 'function');
+    assert.equal(typeof DrawerView, 'function');
+    assert.equal(typeof SettingsView, 'function');
+    assert.equal(typeof StatsView, 'function');
+    assert.equal(typeof AppController, 'function');
+    assert.equal(typeof SurahController, 'function');
+    assert.equal(typeof PlayerController, 'function');
+    assert.equal(typeof SettingsController, 'function');
 });

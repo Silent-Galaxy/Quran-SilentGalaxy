@@ -1,6 +1,5 @@
 import { SURAH_SEARCH_ALIASES } from '../model/ConfigModel.js';
 import { STORAGE_KEYS } from '../model/StorageModel.js';
-import { STORAGE_KEYS } from '../model/StorageModel.js';
 import { normalizeSearchText } from '../model/TajweedParserModel.js';
 import { byId, showToast } from '../view/DomHelpers.js';
 

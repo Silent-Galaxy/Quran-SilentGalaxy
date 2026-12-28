@@ -13,8 +13,11 @@ export class AppStateModel {
         const savedTrans = this.storage.getJson(STORAGE_KEYS.SELECTED_TRANS, d.selectedTranslations);
         const validTrans = Array.isArray(savedTrans) && savedTrans.length > 0 ? savedTrans : [...d.selectedTranslations];
 
+        const rawSurah = this.storage.getNumber(STORAGE_KEYS.LAST_SURAH, d.currentSurah);
+        const safeSurah = rawSurah >= 1 && rawSurah <= 114 ? Math.trunc(rawSurah) : d.currentSurah;
+
         return {
-            currentSurah: this.storage.getNumber(STORAGE_KEYS.LAST_SURAH, d.currentSurah),
+            currentSurah: safeSurah,
             currentAyahIndex: 0,
             surahRevelationFilter: 'all',
             surahsMeta: [],

@@ -74,7 +74,17 @@ function createApplication() {
     });
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-    const app = createApplication();
-    app.bootstrap();
-});
+function startApp() {
+    try {
+        const app = createApplication();
+        app.bootstrap();
+    } catch (err) {
+        console.error('Quran Pro bootstrap failed:', err);
+    }
+}
+
+if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', startApp);
+} else {
+    startApp();
+}
