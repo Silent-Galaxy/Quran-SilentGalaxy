@@ -7,7 +7,16 @@ export const AVAILABLE_TRANSLATIONS = {
     'fa.ghomshei': { name: 'مهدی الهی قمشه‌ای', lang: 'fa', dir: 'rtl' },
     'fa.bahrampour': { name: 'ابوالفضل بهرام‌پور', lang: 'fa', dir: 'rtl' },
     'fa.khorramshahi': { name: 'بهاءالدین خرمشاهی', lang: 'fa', dir: 'rtl' },
-    'en.sahih': { name: 'English (Saheeh International)', lang: 'en', dir: 'ltr' }
+    'fa.ayati': { name: 'عبدالمحمد آیتی', lang: 'fa', dir: 'rtl' },
+    'fa.khorramdel': { name: 'مصطفی خرمدل (تفسیر نور)', lang: 'fa', dir: 'rtl' },
+    'fa.mojtabavi': { name: 'سید جلال‌الدین مجتبوی', lang: 'fa', dir: 'rtl' },
+    'fa.moezzi': { name: 'محمدکاظم معزی', lang: 'fa', dir: 'rtl' },
+    'fa.sadeqi': { name: 'محمد صادقی تهرانی', lang: 'fa', dir: 'rtl' },
+    'fa.safavi': { name: 'سید محمدرضا صفوی', lang: 'fa', dir: 'rtl' },
+    'fa.gharaati': { name: 'محسن قرائتی', lang: 'fa', dir: 'rtl' },
+    'ar.muyassar': { name: 'التفسير الميسر (عربی)', lang: 'ar', dir: 'rtl' },
+    'en.sahih': { name: 'English (Saheeh International)', lang: 'en', dir: 'ltr' },
+    'en.yusufali': { name: 'English (Abdullah Yusuf Ali)', lang: 'en', dir: 'ltr' }
 };
 
 export const AVAILABLE_QARIS = [
@@ -23,11 +32,16 @@ export const ARABIC_FONTS = [
     { value: "'Scheherazade New', serif", label: 'شهرزاد نسخ (Scheherazade New)' },
     { value: "'Noto Naskh Arabic', serif", label: 'نوتو نسخ عربی (Noto Naskh)' },
     { value: "'Lateef', serif", label: 'لطیف (Lateef)' },
-    { value: "'Vazirmatn', sans-serif", label: 'وزیرمتن عربی (Vazirmatn)' }
+    { value: "'Vazirmatn', sans-serif", label: 'وزیرمتن عربی (Vazirmatn)' },
+    { value: "'Mikhak', 'Amiri Quran', sans-serif", label: 'خط میخک (Mikhak)' }
 ];
 
 export const TRANS_FONTS = [
     { value: "'Vazirmatn', sans-serif", label: 'وزیرمتن (Vazirmatn)' },
+    { value: "'Mikhak', 'Vazirmatn', sans-serif", label: 'خط میخک (Mikhak)' },
+    { value: "'Estedad', 'Vazirmatn', sans-serif", label: 'استعداد (Estedad)' },
+    { value: "'Sahel', 'Vazirmatn', sans-serif", label: 'ساحل (Sahel)' },
+    { value: "'Shabnam', 'Vazirmatn', sans-serif", label: 'شبنم (Shabnam)' },
     { value: "'Noto Sans Arabic', sans-serif", label: 'نوتو سنس عربی (Noto Sans)' },
     { value: "'Noto Naskh Arabic', serif", label: 'نوتو نسخ (Noto Naskh)' },
     { value: "'Amiri Quran', serif", label: 'قلم سنتی امیری (Amiri)' },

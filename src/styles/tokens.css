@@ -1,3 +1,9 @@
+@import url('https://cdn.jsdelivr.net/npm/next-persian-fonts@1.5.0/css/mikhak.css');
+@import url('https://cdn.jsdelivr.net/npm/next-persian-fonts@1.5.0/css/estedad.css');
+@import url('https://cdn.jsdelivr.net/npm/next-persian-fonts@1.5.0/css/sahel.css');
+@import url('https://cdn.jsdelivr.net/npm/next-persian-fonts@1.5.0/css/shabnam.css');
+
+:root {
 :root {
     --primary: #1b6d45;
     --on-primary: #ffffff;
