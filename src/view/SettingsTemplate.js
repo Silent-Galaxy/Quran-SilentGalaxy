@@ -156,6 +156,7 @@ export function buildSettingsShellHtml(t, opts) {
                         <div class="marks-color-grid">${markColors}</div>
                     </div>
                 </div>
+                <div class="setting-row"><span class="setting-label">${t('marksSidebarsLabel')}</span><label class="m3-switch"><input type="checkbox" id="marks-sidebars-toggle"><span class="m3-slider"></span></label></div>
             </div>
         </div>
 

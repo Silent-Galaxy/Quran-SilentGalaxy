@@ -1,18 +1,20 @@
 const SYMBOL_RULES = [
-    { regex: /([\u06D6])/g, cls: 'mark-waqf-wasl', cat: 'waqf', glyph: '\u06D6', shortKey: 'legendWasl', labelKey: 'markWaqfWasl' },
-    { regex: /([\u06D7])/g, cls: 'mark-waqf-qif', cat: 'waqf', glyph: '\u06D7', shortKey: 'legendQif', labelKey: 'markWaqfQif' },
-    { regex: /([\u06DA])/g, cls: 'mark-waqf-jaiz', cat: 'waqf', glyph: '\u06DA', shortKey: 'legendJaiz', labelKey: 'markWaqfJaiz' },
-    { regex: /([\u06DB])/g, cls: 'mark-muanaqah', cat: 'waqf', glyph: '\u06DB', shortKey: 'legendMuanaqah', labelKey: 'markMuanaqah' },
-    { regex: /([\u06D8])/g, cls: 'mark-lazim', cat: 'lazim', glyph: '\u06D8', shortKey: 'legendLazim', labelKey: 'markLazim' },
-    { regex: /([\u06D9])/g, cls: 'mark-mamnoo', cat: 'mamnoo', glyph: '\u06D9', shortKey: 'legendMamnoo', labelKey: 'markMamnoo' },
-    { regex: /([\u06DC])/g, cls: 'mark-saktah', cat: 'saktah', glyph: '\u06DC', shortKey: 'legendSaktah', labelKey: 'markSaktah' },
-    { regex: /([\u06E5\u06E6])/g, cls: 'mark-silah', cat: 'silah', glyph: '\u06E5', shortKey: 'legendSilah', labelKey: 'markSilah' },
-    { regex: /([\u06DE])/g, cls: 'mark-hizb', cat: 'special', glyph: '\u06DE', shortKey: 'legendHizb', labelKey: 'markHizb' },
-    { regex: /([\u06E9])/g, cls: 'mark-sajdah', cat: 'special', glyph: '\u06E9', shortKey: 'legendSajdah', labelKey: 'markSajdah' },
-    { regex: /([\u06DD])/g, cls: 'mark-ayah', cat: 'ayah', labelKey: 'markAyah' }
+    { regex: /([\u06D8])/g, cls: 'mark-lazim', cat: 'lazim', rail: 'stops', glyph: '\u06D8', shortKey: 'legendLazim', labelKey: 'markLazim' },
+    { regex: /([\u06D9])/g, cls: 'mark-mamnoo', cat: 'mamnoo', rail: 'stops', glyph: '\u06D9', shortKey: 'legendMamnoo', labelKey: 'markMamnoo' },
+    { regex: /([\u06D7])/g, cls: 'mark-waqf-qif', cat: 'waqf', rail: 'stops', glyph: '\u06D7', shortKey: 'legendQif', labelKey: 'markWaqfQif' },
+    { regex: /([\u06D6])/g, cls: 'mark-waqf-wasl', cat: 'waqf', rail: 'stops', glyph: '\u06D6', shortKey: 'legendWasl', labelKey: 'markWaqfWasl' },
+    { regex: /([\u06DA])/g, cls: 'mark-waqf-jaiz', cat: 'waqf', rail: 'stops', glyph: '\u06DA', shortKey: 'legendJaiz', labelKey: 'markWaqfJaiz' },
+    { regex: /([\u06DB])/g, cls: 'mark-muanaqah', cat: 'waqf', rail: 'stops', glyph: '\u06DB', shortKey: 'legendMuanaqah', labelKey: 'markMuanaqah' },
+    { regex: /([\u06DC])/g, cls: 'mark-saktah', cat: 'saktah', rail: 'recite', glyph: '\u06DC', shortKey: 'legendSaktah', labelKey: 'markSaktah' },
+    { regex: /([\u06E5\u06E6])/g, cls: 'mark-silah', cat: 'silah', rail: 'recite', glyph: '\u06E5', shortKey: 'legendSilah', labelKey: 'markSilah' },
+    { regex: /([\u06E9])/g, cls: 'mark-sajdah', cat: 'special', rail: 'recite', glyph: '\u06E9', shortKey: 'legendSajdah', labelKey: 'markSajdah' },
+    { regex: /([\u06DE])/g, cls: 'mark-hizb', cat: 'special', rail: 'recite', glyph: '\u06DE', shortKey: 'legendHizb', labelKey: 'markHizb' },
+    { regex: /([\u06DD])/g, cls: 'mark-ayah', cat: 'ayah', rail: 'recite', glyph: '\u06DD', shortKey: 'legendAyah', labelKey: 'markAyah' }
 ];
 
-export const QURAN_LEGEND_ITEMS = SYMBOL_RULES.filter((r) => Boolean(r.shortKey));
+export const QURAN_LEGEND_ITEMS = SYMBOL_RULES.filter((r) => r.cat !== 'ayah');
+export const QURAN_RAIL_STOPS = SYMBOL_RULES.filter((r) => r.rail === 'stops');
+export const QURAN_RAIL_RECITE = SYMBOL_RULES.filter((r) => r.rail === 'recite');
 
 export function escapeHtml(str) {
     return String(str ?? '')

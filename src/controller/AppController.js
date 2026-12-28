@@ -1,19 +1,16 @@
 import { byId, closeAllPopups, initTooltips, showToast, togglePopup } from '../view/DomHelpers.js';
 
 export class AppController {
-    constructor({ stateModel, lang, surahController, playerController, settingsController, drawerView, statsView }) {
-        this.state = stateModel;
-        this.lang = lang;
-        this.surahCtrl = surahController;
-        this.playerCtrl = playerController;
-        this.settingsCtrl = settingsController;
-        this.drawerView = drawerView;
-        this.statsView = statsView;
-        this.usageTimer = null;
+    constructor({ stateModel, lang, surahController, playerController, settingsController, drawerView, statsView, helpView, marksRailView }) {
+        Object.assign(this, {
+            state: stateModel, lang, surahCtrl: surahController, playerCtrl: playerController,
+            settingsCtrl: settingsController, drawerView, statsView, helpView, marksRailView, usageTimer: null
+        });
     }
 
     async bootstrap() {
         this.lang.applyDocumentLocale();
+        this.helpView?.renderShell?.();
         this.settingsCtrl.init();
         this.statsView.renderShell();
         this.statsView.updateAll(this.state.get(), 0);
@@ -41,9 +38,7 @@ export class AppController {
 
     destroy() { clearInterval(this.usageTimer); this.usageTimer = null; }
 
-    bindClicks(map) {
-        Object.entries(map).forEach(([id, fn]) => byId(id)?.addEventListener('click', fn));
-    }
+    bindClicks(map) { Object.entries(map).forEach(([id, fn]) => byId(id)?.addEventListener('click', fn)); }
 
     openPopup(id) {
         if (!togglePopup(id) || id !== 'surah-drawer') return;
@@ -58,6 +53,8 @@ export class AppController {
             'drawer-open-btn': () => this.openPopup('surah-drawer'),
             'stats-open-btn': () => this.openPopup('stats-modal'),
             'settings-open-btn': () => this.openPopup('settings-modal'),
+            'marks-sidebars-btn': () => this.settingsCtrl.toggleMarksSidebars(),
+            'help-open-btn': () => this.openPopup('help-modal'),
             'prev-surah-btn': () => this.surahCtrl.navigateSurah(-1),
             'next-surah-btn': () => this.surahCtrl.navigateSurah(1),
             'scroll-top-btn': () => this.surahCtrl.surahView.scrollPageTo('top'),
@@ -65,7 +62,7 @@ export class AppController {
             'scroll-ayah-btn': () => this.surahCtrl.surahView.highlightAyah(this.state.get().currentAyahIndex, true),
             'last-read-badge': async () => { await this.surahCtrl.resumeLastRead(); const s = this.state.get(); this.playerCtrl.playerView.setCurrentAyahLabel(s.currentAyahsData[s.currentAyahIndex]?.numberInSurah || 1); }
         });
-        ['surah-drawer', 'stats-modal'].forEach((id) => byId(id)?.addEventListener('click', (e) => { if (e.target?.id === id) togglePopup(id, false); }));
+        ['surah-drawer', 'stats-modal', 'help-modal'].forEach((id) => byId(id)?.addEventListener('click', (e) => { if (e.target?.id === id) togglePopup(id, false); }));
         byId('settings-modal')?.addEventListener('click', (e) => {
             const t = e.target;
             if (t?.id === 'settings-modal' || t?.closest?.('#close-settings-btn, #close-settings-x-btn')) return togglePopup('settings-modal', false);
@@ -73,6 +70,7 @@ export class AppController {
             if (audioBtn) { e.preventDefault(); e.stopPropagation(); this.settingsCtrl.setAudioMode(audioBtn.getAttribute('data-audio-mode')); }
         });
         byId('marks-legend-bar')?.addEventListener('click', (e) => { if (e.target.closest('#close-marks-legend-btn')) this.settingsCtrl.setMarksLegend(false); });
+        byId('marks-sidebars')?.addEventListener('click', (e) => { const b = e.target?.closest?.('[data-close-rail]'); if (b && this.marksRailView?.hideRail(b.dataset.closeRail) === false) this.settingsCtrl.setMarksSidebars(false); });
         byId('active-status-bar')?.addEventListener('click', (e) => {
             const act = e.target?.closest?.('[data-status-action]')?.dataset.statusAction;
             if (act === 'cycle-audio') this.settingsCtrl.cycleAudioMode();
@@ -87,6 +85,7 @@ export class AppController {
         this.bindDrawerEvents();
         this.bindSettingsEvents();
         this.bindStatsEvents();
+        this.bindHelpEvents();
         this.bindKeyboardShortcuts();
     }
 
@@ -134,7 +133,7 @@ export class AppController {
             'qari-select': (t) => this.settingsCtrl.setQari(t.value), 'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
             'resume-on-start-toggle': (t) => this.settingsCtrl.setResumeOnStart(t.checked), 'track-reading-toggle': (t) => this.settingsCtrl.setTrackLastRead(t.checked),
             'auto-scroll-toggle': (t) => this.settingsCtrl.setAutoScroll(t.checked), 'marks-glow-toggle': (t) => this.settingsCtrl.setMarksGlow(t.checked),
-            'marks-legend-toggle': (t) => this.settingsCtrl.setMarksLegend(t.checked),
+            'marks-legend-toggle': (t) => this.settingsCtrl.setMarksLegend(t.checked), 'marks-sidebars-toggle': (t) => this.settingsCtrl.setMarksSidebars(t.checked),
             'top-scroll-toggle': (t) => this.settingsCtrl.setTopScrollBar(t.checked), 'tooltips-toggle': (t) => this.settingsCtrl.setTooltips(t.checked)
         };
         const onInput = {
@@ -173,6 +172,14 @@ export class AppController {
             this.state.resetStats();
             this.statsView.updateAll(this.state.get(), this.surahCtrl.api.getCacheCount());
             showToast(this.lang.t('toastStatsReset'), 'info');
+        });
+    }
+    bindHelpEvents() {
+        byId('help-modal-body')?.addEventListener('click', ({ target: t }) => {
+            if (t?.closest?.('#close-help-btn, #close-help-x-btn')) return togglePopup('help-modal', false);
+            const tab = t?.closest?.('[data-help-tab]');
+            if (tab) return this.helpView?.setActiveTab(tab.dataset.helpTab);
+            if (t?.closest?.('#help-toggle-rails-btn')) this.settingsCtrl.toggleMarksSidebars();
         });
     }
 

@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="src/styles/settings.css?v=3.7.2">
     <link rel="stylesheet" href="src/styles/status.css?v=3.7.2">
     <link rel="stylesheet" href="src/styles/modals.css?v=3.7.2">
+    <link rel="stylesheet" href="src/styles/help.css?v=3.7.2">
 </head>
 <body data-theme="dark">
 
@@ -35,6 +36,8 @@
             <button class="icon-btn scroll-pill-btn" id="scroll-bottom-btn" type="button" data-i18n-title="scrollBottomTitle" title="رفتن به پایین صفحه"><i class="fa-solid fa-angles-down"></i></button>
         </div>
         <div class="header-actions">
+            <button class="icon-btn" id="help-open-btn" type="button" data-i18n-title="btnHelp" title="راهنمای کار و تنظیمات"><i class="fa-solid fa-circle-question"></i></button>
+            <button class="icon-btn" id="marks-sidebars-btn" type="button" data-i18n-title="btnMarksSidebars" title="ستون‌های راهنمای علائم (چپ و راست)" aria-pressed="false"><i class="fa-solid fa-table-columns"></i></button>
             <button class="icon-btn" id="stats-open-btn" type="button" data-i18n-title="btnStats" title="آمار و داده"><i class="fa-solid fa-chart-pie"></i></button>
             <button class="icon-btn" id="settings-open-btn" type="button" data-i18n-title="btnSettings" title="تنظیمات، ترجمه‌ها و قلم"><i class="fa-solid fa-sliders"></i></button>
         </div>
@@ -72,6 +75,7 @@
             </div>
         </section>
         <div class="marks-legend-bar" id="marks-legend-bar" style="display:none;"></div>
+        <section class="marks-rails-wrap" id="marks-sidebars" hidden aria-hidden="true"></section>
 
         <div id="loader" class="loader" role="status">
             <i class="fa-solid fa-spinner fa-spin"></i>
@@ -120,13 +124,9 @@
         </div>
     </footer>
 
-    <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-hidden="true">
-        <div class="modal-body" id="settings-modal-body"></div>
-    </div>
-
-    <div class="modal" id="stats-modal" role="dialog" aria-modal="true" aria-hidden="true">
-        <div class="modal-body" id="stats-modal-body"></div>
-    </div>
+    <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-hidden="true"><div class="modal-body" id="settings-modal-body"></div></div>
+    <div class="modal" id="stats-modal" role="dialog" aria-modal="true" aria-hidden="true"><div class="modal-body" id="stats-modal-body"></div></div>
+    <div class="modal" id="help-modal" role="dialog" aria-modal="true" aria-hidden="true"><div class="modal-body" id="help-modal-body"></div></div>
 
     <aside class="drawer" id="surah-drawer" role="dialog" aria-modal="true" aria-hidden="true">
         <div class="drawer-body">
@@ -176,9 +176,9 @@
     </script>
     <script type="importmap" data-cfasync="false">{"imports":{
       "./src/main.js":"./src/main.js?v=3.7.2",
-      "./src/language/LanguageManager.js":"./src/language/LanguageManager.js?v=3.7.2","./src/language/fa.js":"./src/language/fa.js?v=3.7.2","./src/language/en.js":"./src/language/en.js?v=3.7.2","./src/language/ar.js":"./src/language/ar.js?v=3.7.2",
+      "./src/language/LanguageManager.js":"./src/language/LanguageManager.js?v=3.7.2","./src/language/fa.js":"./src/language/fa.js?v=3.7.2","./src/language/en.js":"./src/language/en.js?v=3.7.2","./src/language/ar.js":"./src/language/ar.js?v=3.7.2","./src/language/helpContent.js":"./src/language/helpContent.js?v=3.7.2",
       "./src/model/ConfigModel.js":"./src/model/ConfigModel.js?v=3.7.2","./src/model/StorageModel.js":"./src/model/StorageModel.js?v=3.7.2","./src/model/AppStateModel.js":"./src/model/AppStateModel.js?v=3.7.2","./src/model/QuranApiModel.js":"./src/model/QuranApiModel.js?v=3.7.2","./src/model/TajweedParserModel.js":"./src/model/TajweedParserModel.js?v=3.7.2","./src/model/AudioEngineModel.js":"./src/model/AudioEngineModel.js?v=3.7.2",
-      "./src/view/DomHelpers.js":"./src/view/DomHelpers.js?v=3.7.2","./src/view/SurahView.js":"./src/view/SurahView.js?v=3.7.2","./src/view/PlayerView.js":"./src/view/PlayerView.js?v=3.7.2","./src/view/DrawerView.js":"./src/view/DrawerView.js?v=3.7.2","./src/view/SettingsTemplate.js":"./src/view/SettingsTemplate.js?v=3.7.2","./src/view/SettingsView.js":"./src/view/SettingsView.js?v=3.7.2","./src/view/StatusBarView.js":"./src/view/StatusBarView.js?v=3.7.2","./src/view/StatsView.js":"./src/view/StatsView.js?v=3.7.2",
+      "./src/view/DomHelpers.js":"./src/view/DomHelpers.js?v=3.7.2","./src/view/SurahView.js":"./src/view/SurahView.js?v=3.7.2","./src/view/PlayerView.js":"./src/view/PlayerView.js?v=3.7.2","./src/view/DrawerView.js":"./src/view/DrawerView.js?v=3.7.2","./src/view/SettingsTemplate.js":"./src/view/SettingsTemplate.js?v=3.7.2","./src/view/SettingsView.js":"./src/view/SettingsView.js?v=3.7.2","./src/view/StatusBarView.js":"./src/view/StatusBarView.js?v=3.7.2","./src/view/StatsView.js":"./src/view/StatsView.js?v=3.7.2","./src/view/HelpView.js":"./src/view/HelpView.js?v=3.7.2","./src/view/MarksRailView.js":"./src/view/MarksRailView.js?v=3.7.2",
       "./src/controller/AppController.js":"./src/controller/AppController.js?v=3.7.2","./src/controller/BismillahManager.js":"./src/controller/BismillahManager.js?v=3.7.2","./src/controller/SurahController.js":"./src/controller/SurahController.js?v=3.7.2","./src/controller/PlayerController.js":"./src/controller/PlayerController.js?v=3.7.2","./src/controller/SettingsController.js":"./src/controller/SettingsController.js?v=3.7.2"
     }}</script>
     <script type="module" data-cfasync="false">

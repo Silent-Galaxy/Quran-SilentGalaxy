@@ -44,6 +44,7 @@ export class AppStateModel {
             marksScale: this.storage.getNumber(STORAGE_KEYS.MARKS_SCALE, d.marksScale),
             marksGlow: this.storage.getBoolean(STORAGE_KEYS.MARKS_GLOW, d.marksGlow),
             showMarksLegend: this.storage.getBoolean(STORAGE_KEYS.MARKS_LEGEND, d.showMarksLegend),
+            showMarksSidebars: this.storage.getBoolean(STORAGE_KEYS.MARKS_SIDEBARS, d.showMarksSidebars),
             markColors: { ...DEFAULT_MARK_COLORS, ...this.storage.getJson(STORAGE_KEYS.MARK_COLORS, d.markColors) },
             showTopScrollBar: this.storage.getBoolean(STORAGE_KEYS.TOP_SCROLL_BAR, d.showTopScrollBar),
             showTooltips: this.storage.getBoolean(STORAGE_KEYS.SHOW_TOOLTIPS, d.showTooltips),
@@ -124,6 +125,7 @@ export class AppStateModel {
         this.setPreference('marksScale', STORAGE_KEYS.MARKS_SCALE, d.marksScale);
         this.setPreference('marksGlow', STORAGE_KEYS.MARKS_GLOW, d.marksGlow);
         this.setPreference('showMarksLegend', STORAGE_KEYS.MARKS_LEGEND, d.showMarksLegend);
+        this.setPreference('showMarksSidebars', STORAGE_KEYS.MARKS_SIDEBARS, d.showMarksSidebars);
         this.setPreference('markColors', STORAGE_KEYS.MARK_COLORS, { ...DEFAULT_MARK_COLORS }, true);
         this.setPreference('showTopScrollBar', STORAGE_KEYS.TOP_SCROLL_BAR, d.showTopScrollBar);
         this.setPreference('showTooltips', STORAGE_KEYS.SHOW_TOOLTIPS, d.showTooltips);

@@ -21,6 +21,7 @@ export const STORAGE_KEYS = {
     MARKS_SCALE: 'marks-scale',
     MARKS_GLOW: 'marks-glow',
     MARKS_LEGEND: 'marks-legend',
+    MARKS_SIDEBARS: 'marks-sidebars',
     MARK_COLORS: 'mark-colors',
     TOP_SCROLL_BAR: 'show-top-scroll',
     SHOW_TOOLTIPS: 'show-tooltips',

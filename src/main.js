@@ -9,6 +9,8 @@ import { SettingsView } from './view/SettingsView.js';
 import { StatusBarView } from './view/StatusBarView.js';
 import { StatsView } from './view/StatsView.js';
 import { SurahView } from './view/SurahView.js';
+import { HelpView } from './view/HelpView.js';
+import { MarksRailView } from './view/MarksRailView.js';
 import { AppController } from './controller/AppController.js';
 import { PlayerController } from './controller/PlayerController.js';
 import { SettingsController } from './controller/SettingsController.js';
@@ -33,6 +35,8 @@ function createApplication() {
     const settingsView = new SettingsView(lang);
     const statusBarView = new StatusBarView(lang);
     const statsView = new StatsView(lang);
+    const helpView = new HelpView(lang);
+    const marksRailView = new MarksRailView(lang);
 
     const surahController = new SurahController({
         stateModel,
@@ -65,7 +69,9 @@ function createApplication() {
         lang,
         surahController,
         playerController,
-        statusBarView
+        statusBarView,
+        helpView,
+        marksRailView
     });
 
     return new AppController({
@@ -75,7 +81,9 @@ function createApplication() {
         playerController,
         settingsController,
         drawerView,
-        statsView
+        statsView,
+        helpView,
+        marksRailView
     });
 }
 

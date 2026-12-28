@@ -107,7 +107,7 @@ export class SettingsView {
             'trans-toggle': state.showTranslation, 'bismillah-toggle': state.playBismillahOnStart,
             'resume-on-start-toggle': state.resumeOnStart, 'track-reading-toggle': state.trackLastRead,
             'auto-scroll-toggle': state.autoScroll, 'marks-glow-toggle': state.marksGlow,
-            'marks-legend-toggle': state.showMarksLegend,
+            'marks-legend-toggle': state.showMarksLegend, 'marks-sidebars-toggle': state.showMarksSidebars,
             'top-scroll-toggle': state.showTopScrollBar, 'tooltips-toggle': state.showTooltips
         };
         Object.entries(vals).forEach(([id, v]) => { const el = byId(id); if (el) el.value = String(v); });

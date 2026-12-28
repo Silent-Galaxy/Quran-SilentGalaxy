@@ -8,7 +8,7 @@ export class SettingsController {
             state: deps.stateModel, audio: deps.audioModel, settingsView: deps.settingsView,
             surahView: deps.surahView, playerView: deps.playerView, drawerView: deps.drawerView,
             statsView: deps.statsView, lang: deps.lang, surahController: deps.surahController,
-            playerController: deps.playerController, statusBarView: deps.statusBarView
+            playerController: deps.playerController, statusBarView: deps.statusBarView, helpView: deps.helpView, marksRailView: deps.marksRailView
         });
     }
 
@@ -17,6 +17,7 @@ export class SettingsController {
     init() {
         this.settingsView.renderShell();
         this.settingsView.syncInputs(this.state.get());
+        this.marksRailView?.render(this.state.get().showMarksSidebars);
         this.refreshStatus();
     }
 
@@ -26,12 +27,14 @@ export class SettingsController {
         this.settingsView.renderShell();
         this.settingsView.syncInputs(st);
         this.statsView.renderShell();
+        this.helpView?.renderShell();
         this.statsView.updateAll(st, this.surahController.api.getCacheCount());
         this.drawerView.renderSurahList(st.surahsMeta, st.currentSurah);
         this.surahController.renderCurrentSurah();
         this.playerView.setQariLabel(st.qari);
         this.playerView.setCurrentAyahLabel(st.currentAyahsData[st.currentAyahIndex]?.numberInSurah || 1);
         this.playerView.updateVolumeUI(st.volume, false);
+        this.marksRailView?.render(st.showMarksSidebars);
         this.refreshStatus();
     }
 
@@ -102,6 +105,15 @@ export class SettingsController {
         const tog = typeof document !== 'undefined' ? document.getElementById('marks-legend-toggle') : null;
         if (tog) tog.checked = v;
     }
+    setMarksSidebars(enabled) {
+        const v = Boolean(enabled);
+        this.state.setPreference('showMarksSidebars', STORAGE_KEYS.MARKS_SIDEBARS, v);
+        if (v) this.marksRailView?.resetHidden?.();
+        this.marksRailView?.render(v);
+        const tog = typeof document !== 'undefined' ? document.getElementById('marks-sidebars-toggle') : null;
+        if (tog) tog.checked = v;
+    }
+    toggleMarksSidebars() { this.setMarksSidebars(!this.state.get().showMarksSidebars); }
     setMarkColor(key, hex) { this.state.setPreference('markColors', STORAGE_KEYS.MARK_COLORS, { ...this.state.get().markColors, [key]: hex }, true); this.settingsView.applyQuranMarks(this.state.get()); }
     resetMarkColors() { this.state.setPreference('markColors', STORAGE_KEYS.MARK_COLORS, { ...DEFAULT_MARK_COLORS }, true); this.settingsView.applyQuranMarks(this.state.get()); }
     setArabicFont(f) { this.state.setPreference('arabicFont', STORAGE_KEYS.AR_FONT, f); this.settingsView.applyTypography(this.state.get()); }
@@ -168,6 +180,8 @@ export class SettingsController {
         this.settingsView.syncInputs(st);
         this.surahView.setTranslationVisibility(st.showTranslation);
         this.surahView.renderMarksLegend(st.showMarksLegend, st.marksMode);
+        this.marksRailView?.resetHidden?.();
+        this.marksRailView?.render(st.showMarksSidebars);
         pc?.init?.();
         this.refreshStatus();
         await this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex, { preserveBookmark: true });

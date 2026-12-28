@@ -1,0 +1,87 @@
+/* راهنمای درون‌برنامه‌ای Material Design 3 و ستون‌های جانبی علائم قرآنی */
+#help-modal .modal-body { max-width: 600px; }
+#help-modal .modal-header-bar {
+    position: sticky; top: -24px; background: var(--surface); z-index: 5;
+    padding: 16px 0 10px; margin-top: -24px; border-bottom: 1px solid var(--outline-variant);
+}
+#help-modal .modal-footer-actions {
+    position: sticky; bottom: -24px; background: var(--surface); z-index: 5;
+    padding: 12px 0 18px; margin-bottom: -24px; border-top: 1px solid var(--outline-variant);
+}
+
+.help-list { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; line-height: 1.65; }
+.help-shortcuts-list, .help-marks-list, .help-tips-list, .help-defaults-list { display: flex; flex-direction: column; gap: 7px; }
+.help-shortcut-row, .help-default-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.81rem; }
+.help-default-row span { color: var(--on-surface-variant); }
+.help-default-row strong { color: var(--on-surface); text-align: end; font-size: 0.78rem; }
+.help-kbd {
+    background: var(--surface); border: 1px solid var(--outline-variant); border-bottom-width: 2px;
+    border-radius: 8px; padding: 3px 8px; font-family: monospace; font-size: 0.75rem; font-weight: 700; color: var(--primary); direction: ltr;
+}
+
+.help-marks-toolbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.help-rails-toggle-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; }
+.help-rails-toggle-btn.active { background: var(--primary); color: var(--on-primary); }
+
+.help-mark-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 12px; padding: 7px 10px; }
+.help-mark-body { display: flex; flex-direction: column; gap: 2px; font-size: 0.79rem; line-height: 1.45; }
+.help-mark-body span { color: var(--on-surface-variant); font-size: 0.73rem; }
+.help-tip-item strong { display: block; font-size: 0.82rem; color: var(--primary); margin-bottom: 2px; }
+.help-tip-item p { margin: 0; font-size: 0.77rem; color: var(--on-surface-variant); line-height: 1.55; }
+.help-reset-note {
+    display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px;
+    background: var(--primary-container); color: var(--on-primary-container); font-size: 0.77rem; line-height: 1.55;
+}
+
+.marks-rail .legend-glyph, .help-mark-row .legend-glyph {
+    min-width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    background: color-mix(in srgb, currentColor 15%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 38%, transparent); border-radius: 8px;
+}
+
+.marks-rails-wrap { display: none; }
+body.show-marks-rails .marks-rails-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+body.show-marks-rails .marks-rails-wrap.single-rail { grid-template-columns: 1fr; }
+.marks-rail {
+    background: var(--surface-variant); border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-md); padding: 10px; box-shadow: var(--elevation-1);
+}
+.marks-rail[hidden] { display: none; }
+.rail-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid var(--outline-variant);
+}
+.rail-title { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--primary); }
+.rail-close-btn { width: 26px; height: 26px; font-size: 0.84rem; flex-shrink: 0; }
+.rail-mark-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rail-mark-item {
+    display: flex; align-items: flex-start; gap: 7px; background: var(--surface);
+    border: 1px solid var(--outline-variant); border-radius: 10px; padding: 5px 7px; cursor: help;
+}
+.rail-mark-texts { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.rail-mark-short { font-size: 0.74rem; color: var(--on-surface); line-height: 1.35; }
+.rail-mark-desc { font-size: 0.66rem; color: var(--on-surface-variant); line-height: 1.35; }
+
+@media (min-width: 1280px) {
+    body.show-marks-rails .marks-rails-wrap { display: block; margin: 0; }
+    .marks-rail {
+        position: fixed; top: 76px; width: min(214px, calc((100vw - 936px) / 2));
+        max-height: calc(100vh - 178px); overflow-y: auto; z-index: 85; box-shadow: var(--elevation-2);
+        background: color-mix(in srgb, var(--surface) 92%, var(--surface-variant)); backdrop-filter: blur(12px);
+    }
+    #marks-rail-stops { right: 10px; }
+    #marks-rail-recite { left: 10px; }
+}
+
+@media (max-width: 600px) {
+    #help-modal .modal-header-bar { top: -16px; margin-top: -16px; padding: 12px 0 8px; }
+    #help-modal .modal-footer-actions { bottom: -16px; margin-bottom: -16px; padding: 10px 0 12px; }
+    .marks-rail { padding: 8px; }
+    .marks-rail .legend-glyph { min-width: 24px; height: 24px; font-size: 0.9rem; }
+    .rail-mark-short { font-size: 0.7rem; }
+    .rail-mark-desc { font-size: 0.62rem; }
+}
+@media (max-width: 400px) {
+    header .icon-btn { width: 31px; height: 31px; font-size: 0.9rem; }
+    .header-title { font-size: 0.86rem; }
+}
