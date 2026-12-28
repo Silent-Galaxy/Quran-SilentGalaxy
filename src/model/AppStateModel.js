@@ -15,6 +15,8 @@ export class AppStateModel {
 
         const rawSurah = this.storage.getNumber(STORAGE_KEYS.LAST_SURAH, d.currentSurah);
         const safeSurah = rawSurah >= 1 && rawSurah <= 114 ? Math.trunc(rawSurah) : d.currentSurah;
+        const showMarksSidebars = this.storage.getBoolean(STORAGE_KEYS.MARKS_SIDEBARS, d.showMarksSidebars);
+        const showMarksLegend = showMarksSidebars ? false : this.storage.getBoolean(STORAGE_KEYS.MARKS_LEGEND, d.showMarksLegend);
 
         return {
             currentSurah: safeSurah,
@@ -43,8 +45,8 @@ export class AppStateModel {
             marksMode: this.storage.get(STORAGE_KEYS.MARKS_MODE, d.marksMode),
             marksScale: this.storage.getNumber(STORAGE_KEYS.MARKS_SCALE, d.marksScale),
             marksGlow: this.storage.getBoolean(STORAGE_KEYS.MARKS_GLOW, d.marksGlow),
-            showMarksLegend: this.storage.getBoolean(STORAGE_KEYS.MARKS_LEGEND, d.showMarksLegend),
-            showMarksSidebars: this.storage.getBoolean(STORAGE_KEYS.MARKS_SIDEBARS, d.showMarksSidebars),
+            showMarksLegend,
+            showMarksSidebars,
             markColors: { ...DEFAULT_MARK_COLORS, ...this.storage.getJson(STORAGE_KEYS.MARK_COLORS, d.markColors) },
             showTopScrollBar: this.storage.getBoolean(STORAGE_KEYS.TOP_SCROLL_BAR, d.showTopScrollBar),
             showTooltips: this.storage.getBoolean(STORAGE_KEYS.SHOW_TOOLTIPS, d.showTooltips),

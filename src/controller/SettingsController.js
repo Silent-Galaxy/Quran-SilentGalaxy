@@ -98,7 +98,7 @@ export class SettingsController {
     cycleMarksMode() { this.setMarksMode(MARKS_MODES[(MARKS_MODES.indexOf(this.state.get().marksMode) + 1) % MARKS_MODES.length]); }
     setMarksScale(scale) { this.state.setPreference('marksScale', STORAGE_KEYS.MARKS_SCALE, Number(scale) || 1.1); this.settingsView.applyQuranMarks(this.state.get()); }
     setMarksGlow(enabled) { this.state.setPreference('marksGlow', STORAGE_KEYS.MARKS_GLOW, Boolean(enabled)); this.settingsView.applyQuranMarks(this.state.get()); }
-    setMarksGuideModel(model) {
+    setMarksGuideModel(model, silent = false) {
         const mode = model === 'sidebars' || model === 'banner' ? model : 'off';
         const showSidebars = mode === 'sidebars';
         const showLegend = mode === 'banner';
@@ -109,6 +109,10 @@ export class SettingsController {
         this.surahView.renderMarksLegend(showLegend, this.state.get().marksMode);
         this.settingsView.syncMarksGuideModel?.(this.state.get());
         this.refreshStatus();
+        if (!silent) {
+            const k = mode === 'sidebars' ? 'marksGuideSidebars' : mode === 'banner' ? 'marksGuideBanner' : 'marksGuideOff';
+            showToast(`${this.lang.t('marksGuideLabel')} ${this.lang.t(k)}`, 'info', 1800);
+        }
     }
     setMarksLegend(enabled) { this.setMarksGuideModel(enabled ? 'banner' : (this.state.get().showMarksSidebars ? 'sidebars' : 'off')); }
     setMarksSidebars(enabled) { this.setMarksGuideModel(enabled ? 'sidebars' : (this.state.get().showMarksLegend ? 'banner' : 'off')); }

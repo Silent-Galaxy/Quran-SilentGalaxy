@@ -41,7 +41,7 @@ function withMockDom(run) {
     const body = makeEl('body');
     globalThis.document = {
         body, documentElement: { style: { setProperty: () => {} } },
-        getElementById: (id) => (els.has(id) ? els.get(id) : (els.set(id, makeEl(id)), els.get(id))),
+        getElementById: (id) => (id === 'toast-container' ? null : (els.has(id) ? els.get(id) : (els.set(id, makeEl(id)), els.get(id)))),
         querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}
     };
     try { return run(els, body); } finally { globalThis.document = prevDoc; }
@@ -82,6 +82,16 @@ test('MarksRailView and SettingsController toggle, hide individual rails, and re
             playerView: stub, lang, surahController: { loadSurah: async () => true }, marksRailView: railView
         });
 
+        const stale = createMemStorage();
+        stale.setItem('marks-legend', 'true');
+        stale.setItem('marks-sidebars', 'true');
+        const cleaned = new AppStateModel(new StorageModel(stale)).get();
+        assert.equal(cleaned.showMarksSidebars, true);
+        assert.equal(cleaned.showMarksLegend, false);
+
+        assert.equal(stateModel.get().showMarksSidebars, true);
+        assert.equal(stateModel.get().showMarksLegend, false);
+        setCtrl.toggleMarksSidebars();
         assert.equal(stateModel.get().showMarksSidebars, false);
         setCtrl.toggleMarksSidebars();
         assert.equal(stateModel.get().showMarksSidebars, true);
@@ -89,7 +99,6 @@ test('MarksRailView and SettingsController toggle, hide individual rails, and re
         assert.equal(els.get('marks-sidebars').hidden, false);
         assert.ok(els.get('marks-sidebars').innerHTML.includes('marks-rail-stops'));
         assert.ok(els.get('marks-sidebars').innerHTML.includes('marks-rail-recite'));
-        assert.equal(stateModel.get().showMarksLegend, false);
         assert.equal(els.get('marks-sidebars-btn').classList.contains('active'), true);
         assert.ok(els.get('marks-sidebars').innerHTML.includes('توقف حتمی'));
 
@@ -110,10 +119,9 @@ test('MarksRailView and SettingsController toggle, hide individual rails, and re
         assert.equal(body.classList.contains('show-marks-rails'), false);
         assert.equal(els.get('marks-sidebars').hidden, true);
 
-        setCtrl.setMarksSidebars(true);
         await setCtrl.resetFactory({ stop: noop, init: noop, audio: { clearSource: noop }, applyAudioSettingsChange: async () => {} });
-        assert.equal(stateModel.get().showMarksSidebars, false);
-        assert.equal(stateModel.get().showMarksLegend, true);
+        assert.equal(stateModel.get().showMarksSidebars, true);
+        assert.equal(stateModel.get().showMarksLegend, false);
     });
 });
 
