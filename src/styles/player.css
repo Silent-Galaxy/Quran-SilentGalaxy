@@ -185,8 +185,10 @@ html[dir="rtl"] .step-btn i { transform: scaleX(-1); }
 
 @media (max-width: 560px) {
     .bottom-player { bottom: 8px; width: calc(100% - 16px); border-radius: 22px; padding: 8px 10px; }
-    .player-core-cluster { padding: 4px 8px; gap: 4px; flex-wrap: wrap; }
-    .volume-box input[type="range"] { width: 52px; }
+    .player-core-cluster { padding: 4px 6px; gap: 4px; }
+    .player-transport .icon-btn { width: 30px; height: 30px; font-size: 0.88rem; }
+    .play-btn { width: 38px; height: 38px; font-size: 0.96rem; }
+    .volume-box input[type="range"] { width: 48px; }
     #volume-percent { display: none; }
     .mode-btn { padding: 4px 7px; font-size: 0.7rem; }
 }
