@@ -9,21 +9,23 @@
 ```text
 Quran-SilentGalaxy/
 ├── index.html                        # پوسته معنایی HTML و نقطه بارگذاری ماژول اصلی
-├── ReadMe.md                         # معرفی پروژه، گالری و راهنمای سریع
+├── ReadMe.md                         # معرفی پروژه، گالری و لینک‌های راهنما
+├── _headers                          # هدرهای امنیتی و Cache-Control: no-store
 ├── docs/
+│   ├── USER_GUIDE.md                 # راهنمای کامل کار با برنامه برای کاربران
 │   ├── STANDARDS.md                  # استانداردهای کدنویسی و سقف ۲۰۰ خط
 │   ├── TASKS.md                      # تسک‌های انجام‌شده و نقشه راه
 │   ├── ARCHITECTURE.md               # معماری MVCL و جریان داده‌ها
 │   └── diagrams/                     # کدهای PlantUML هر دیاگرام در فایل مجزا
 ├── src/
 │   ├── main.js                       # ترکیب لایه‌ها و راه‌اندازی اپلیکیشن
-│   ├── styles/                       # توکن‌ها و استایل‌های ماژولار Material 3
-│   ├── language/                     # [L] هسته چندزبانه‌سازی و فرهنگ لغت‌ها
-│   ├── model/                        # [M] منطق داده، کش، شبکه، صوت و وضعیت
-│   ├── view/                         # [V] رندر رابط کاربری و کامپوننت‌های DOM
-│   └── controller/                   # [C] کنترل جریان، رویدادها و میانبرها
+│   ├── styles/                       # ماژول‌های M3 (شامل marks، settings، status و player)
+│   ├── language/                     # [L] هسته چندزبانه‌سازی و دیکشنری‌های fa/en/ar
+│   ├── model/                        # [M] Config (شامل EveryAyah)، Storage، State، Api، Tajweed و Audio
+│   ├── view/                         # [V] DomHelpers (Tooltips)، Surah، Player، Drawer، Settings*، StatusBar و Stats
+│   └── controller/                   # [C] App، BismillahManager، Surah، Player و Settings
 ├── scripts/check-standards.mjs       # بررسی خودکار قانون <= ۲۰۰ خط
-└── tests/mvcl.test.mjs               # تست‌های واحد بدون وابستگی با Node.js
+└── tests/                            # mvcl.test.mjs، bootstrap.test.mjs و features.test.mjs
 ```
 
 ---
@@ -35,8 +37,9 @@ Quran-SilentGalaxy/
    - المان‌های دارای `data-i18n` را ترجمه کرده و کلیدهای متنی پویا را در اختیار `View` و `Controller` قرار می‌دهد.
 2. **لایه Model (`src/model/`)**:
    - `AppStateModel` وضعیت کل سیستم را نگهداری و تغییرات را به مشترکین اعلام می‌کند.
+   - `ConfigModel` نگاشت ۱۹ قاری، ۲۲ ترجمه، قلم‌ها، تم‌ها و آدرس‌های ترجمه صوتی فارسی (`EveryAyah`) را نگهداری می‌کند.
    - `QuranApiModel` درخواست‌های `AlQuran Cloud` را با کش حافظه و `AbortController` مدیریت می‌کند.
-   - `AudioEngineModel` چرخه پخش، حجم صدا، سرعت پخش و پیش‌بارگذاری آیه بعدی را کنترل می‌کند.
+   - `AudioEngineModel` چرخه پخش، پاک‌سازی منبع (`clearSource`)، سرعت، Seek و پیش‌بارگذاری آیه/ترجمه بعدی را کنترل می‌کند.
 3. **لایه View (`src/view/`)**:
    - با دریافت داده‌های خام از `Controller` و برچسب‌ها از `LanguageManager`، خروجی HTML ایمن تولید و DOM را به‌روزرسانی می‌کند.
 4. **لایه Controller (`src/controller/`)**:

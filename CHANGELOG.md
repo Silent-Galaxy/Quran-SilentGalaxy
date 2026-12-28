@@ -4,6 +4,20 @@
 
 ---
 
+## [3.7.2] - 2026-12-28
+### 🐛 پایداری سوئیچ حالت صوتی و کنترل کش (Fixed)
+- انتقال مستقیم هندلر `[data-audio-mode]` روی `#settings-modal`، افزودن تست کلیک مستقیم در `tests/features.test.mjs` و تغییر هدر `Cache-Control` در `_headers` به `no-cache, no-store, must-revalidate`.
+- افزودن مستندات کامل کار با برنامه در **`docs/USER_GUIDE.md`** و همگام‌سازی `ReadMe.md`، `docs/ARCHITECTURE.md`، `docs/TASKS.md` و `docs/STANDARDS.md`.
+
+---
+
+## [3.7.1] - 2026-12-28
+### 🐛 همگام‌سازی لیست قاریان و کلیک کارت‌ها (Fixed)
+- همگام‌سازی خودکار `<select id="qari-select">` در `SettingsView.syncAudioMode` هنگام تغییر خودکار قاری از «گویای فارسی» به قاری عربی.
+- افزودن `pointer-events: none` برای فرزندان داخل `.audio-order-card`، استفاده از `getAttribute('data-audio-mode')` و ایزوله‌سازی خطای شبکه با `try/catch` در `SettingsController.setAudioMode`.
+
+---
+
 ## [3.7.0] - 2026-12-28
 ### ✨ بازطراحی Material Design 3 کارت‌های انتخاب ترتیب پخش صوت
 - تبدیل دکمه‌های حالت صوت به **۳ کارت رادیویی استاندارد Material Design 3** با دایره رادیویی، رنگ تُنال `primary-container`، نشانگر شفاف مراحل (**`۱. تلاوت عربی` ← `۲. ترجمه فارسی`**) و توضیح کوتاه زیر هر گزینه.

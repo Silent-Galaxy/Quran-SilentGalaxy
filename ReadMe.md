@@ -3,7 +3,7 @@
 # 📖 سامانه جامع قرآن کریم | Quran Pro (Material 3 — MVCL)
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-3.7.0-006c4c?style=for-the-badge" alt="Version" />
+  <img src="https://img.shields.io/badge/Version-3.7.2-006c4c?style=for-the-badge" alt="Version" />
   <img src="https://img.shields.io/badge/Architecture-MVCL%20ES%20Modules-f7df1e?style=for-the-badge&logo=javascript&logoColor=black" alt="Stack" />
   <img src="https://img.shields.io/badge/File%20Limit-%3C%3D%20200%20Lines-e91e63?style=for-the-badge" alt="Standard" />
   <img src="https://img.shields.io/badge/Design-Material%20Design%203-4285f4?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Design" />
@@ -18,6 +18,7 @@
   <a href="#-دموی-آنلاین">دموی آنلاین</a> •
   <a href="#-گالری-تصاویر">گالری تصاویر</a> •
   <a href="#-ویژگی‌های-کلیدی-و-بهینه‌سازی‌ها">ویژگی‌ها</a> •
+  <a href="docs/USER_GUIDE.md">راهنمای استفاده</a> •
   <a href="#-معماری-استاندارد-mvcl">معماری MVCL</a> •
   <a href="#-نحوه-اجرا-و-آزمون-استانداردها">اجرا و تست</a> •
   <a href="#-دیاگرام‌های-مهندسی-plantuml">دیاگرام‌ها</a>
@@ -54,8 +55,9 @@
 - **🌐 چندزبانه‌سازی کامل (لایه Language):** پشتیبانی آنی از رابط کاربری **فارسی (`RTL`)**، **عربی (`RTL`)** و **انگلیسی (`LTR`)** با قالب‌بندی بومی اعداد.
 - **🔠 مقایسه همزمان ۲۲ ترجمه و تفسیر با ۱۹ قاری دسته‌بندی‌شده (M3 Tabs):** انصاریان، فولادوند، مکارم، قمشه‌ای، بهرام‌پور، خرمشاهی، آیتی، خرمدل، مجتبوی، معزی، صادقی، صفوی، قرائتی، المیسر، الجلالین، Saheeh، Qarai، Shakir، Yusuf Ali، Pickthall، Hilali و Transliteration همراه با جستجو، فیلتر زبانی، پیش‌نمایش زنده خط و **۱۹ قاری بین‌المللی و آموزشی + ترجمه گویای فارسی**.
 - **🎨 علائم رنگی، پرجزئیات و قابل شخصی‌سازی تجوید:** تفکیک دقیق وقف‌ها (`صلے`، `قلے`، `ج`، `معانقه`، `لازم`، `ممنوع`، `سکته`، `مد صله`، `حزب`، `سجده`) با ۴ حالت نمایش، رنگ‌بندی دلخواه، نوار راهنما و نوار پیمایش بالای صفحه.
-- **🎧 داک شناور صوتی Material Design 3:** کپسول متمرکز پخش و صدا، نوار پیشرفت خطی قابل کلیک (Seek)، ۳ مود پخش، **کنترل سرعت (`0.75x` تا `1.5x`)**، میانبرهای صفحه‌کلید، **پیش‌بارگذاری (Preload)** و **ادامه خودکار از آخرین آیه با تنظیمات پیگیری مطالعه**.
-- **⚡ بهینه‌سازی شبکه و جستجو:** کش حافظه (`Map`)، لغو درخواست‌های همپوشان (`AbortController`)، رندر یک‌باره با `DocumentFragment`، جستجوی نرمال‌سازی‌شده بدون وابستگی به اعراب عربی و جایگزینی `alert()` با اعلان‌های Material 3 Toast.
+- **🎧 داک شناور صوتی Material Design 3 + ترجمه صوتی ترتیبی:** کپسول متمرکز پخش و صدا، **۳ کارت رادیویی شفاف (`۱. تلاوت عربی ← ۲. ترجمه فارسی فولادوند/مکارم`)**، نوار پیشرفت خطی قابل کلیک (Seek)، ۳ مود پخش، **کنترل سرعت (`0.75x` تا `1.5x`)**، میانبرهای صفحه‌کلید، **Preload** و **ادامه خودکار از آخرین آیه با تنظیمات پیگیری مطالعه**.
+- **🏷 نوار وضعیت تعاملی و تولتیپ‌های آنی Material 3:** ۵ چیپ کوتاه و قابل کلیک بالای صفحه برای تغییر فوری حالت صوت، ترجمه متنی و علائم قرآنی + تولتیپ‌های سریع روی تمام دکمه‌ها و علائم وقف (هر دو قابل فعال/غیرفعال‌سازی در تنظیمات) و بهینه‌سازی کامل موبایل.
+- **⚡ بهینه‌سازی شبکه و جستجو:** کش حافظه (`Map`)، لغو درخواست‌های همپوشان (`AbortController`)، هدر `no-store` در `_headers`، رندر یک‌باره با `DocumentFragment`، جستجوی نرمال‌سازی‌شده بدون اعراب و اعلان‌های Material 3 Toast.
 
 ---
 
@@ -69,16 +71,16 @@ Quran-SilentGalaxy/
 ├── docs/                       # STANDARDS.md (قانون <=200 خط)، TASKS.md، ARCHITECTURE.md و دیاگرام‌ها
 ├── src/
 │   ├── main.js                 # سیم‌کشی لایه‌های MVCL و راه‌اندازی
-│   ├── styles/                 # استایل‌های ماژولار Material 3 (tokens, base, layout, components, marks, player, controls, settings, modals)
+│   ├── styles/                 # استایل‌های ماژولار M3 (tokens, base, layout, components, marks, player, controls, settings, status, modals)
 │   ├── language/               # [L] LanguageManager + دیکشنری‌های fa.js، en.js، ar.js
 │   ├── model/                  # [M] ConfigModel، StorageModel، AppStateModel، QuranApiModel، TajweedParserModel، AudioEngineModel
-│   ├── view/                   # [V] DomHelpers، SurahView، PlayerView، DrawerView، SettingsTemplate، SettingsView، StatsView
+│   ├── view/                   # [V] DomHelpers، SurahView، PlayerView، DrawerView، SettingsTemplate، SettingsView، StatusBarView، StatsView
 │   └── controller/             # [C] AppController، BismillahManager، SurahController، PlayerController، SettingsController
 ├── scripts/check-standards.mjs # اسکریپت بررسی خودکار سقف ۲۰۰ خط
-└── tests/mvcl.test.mjs         # تست‌های واحد لایه‌های Model و Language
+└── tests/                      # تست‌های واحد (mvcl.test.mjs، bootstrap.test.mjs، features.test.mjs)
 ```
 
-📄 اسناد مهندسی: **[استانداردهای پروژه](docs/STANDARDS.md)** • **[تسک‌ها و نقشه راه](docs/TASKS.md)** • **[راهنمای معماری](docs/ARCHITECTURE.md)** • **[تاریخچه نسخه‌ها (SemVer)](CHANGELOG.md)**
+📄 اسناد پروژه: **[راهنمای کامل کار با برنامه](docs/USER_GUIDE.md)** • **[استانداردهای پروژه](docs/STANDARDS.md)** • **[تسک‌ها و نقشه راه](docs/TASKS.md)** • **[راهنمای معماری](docs/ARCHITECTURE.md)** • **[تاریخچه نسخه‌ها (SemVer)](CHANGELOG.md)**
 
 ---
 
