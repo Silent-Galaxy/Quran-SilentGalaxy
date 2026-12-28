@@ -38,6 +38,8 @@ export class AppStateModel {
             brightness: this.storage.getNumber(STORAGE_KEYS.BRIGHTNESS, d.brightness),
             autoScroll: this.storage.getBoolean(STORAGE_KEYS.AUTO_SCROLL, d.autoScroll),
             playBismillahOnStart: this.storage.getBoolean(STORAGE_KEYS.PLAY_BISMILLAH, d.playBismillahOnStart),
+            resumeOnStart: this.storage.getBoolean(STORAGE_KEYS.RESUME_ON_START, d.resumeOnStart),
+            trackLastRead: this.storage.getBoolean(STORAGE_KEYS.TRACK_LAST_READ, d.trackLastRead),
             totalAyahsRead: this.storage.getNumber(STORAGE_KEYS.READ_COUNT, 0),
             downloadedBytes: this.storage.getNumber(STORAGE_KEYS.NETWORK_BYTES, 0),
             appUsageSeconds: 0,
@@ -68,7 +70,8 @@ export class AppStateModel {
         }
     }
 
-    saveBookmark(surah, ayah) {
+    saveBookmark(surah, ayah, force = false) {
+        if (!force && !this.state.trackLastRead) return;
         const bookmark = { surah, ayah };
         this.setPreference('lastReadBookmark', STORAGE_KEYS.BOOKMARK, bookmark, true);
     }
@@ -107,5 +110,7 @@ export class AppStateModel {
         this.setPreference('playMode', STORAGE_KEYS.PLAY_MODE, d.playMode);
         this.setPreference('autoScroll', STORAGE_KEYS.AUTO_SCROLL, d.autoScroll);
         this.setPreference('playBismillahOnStart', STORAGE_KEYS.PLAY_BISMILLAH, d.playBismillahOnStart);
+        this.setPreference('resumeOnStart', STORAGE_KEYS.RESUME_ON_START, d.resumeOnStart);
+        this.setPreference('trackLastRead', STORAGE_KEYS.TRACK_LAST_READ, d.trackLastRead);
     }
 }

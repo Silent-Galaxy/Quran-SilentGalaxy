@@ -85,3 +85,61 @@ test('AppController.bootstrap renders ayahs and activates hamburger drawer butto
         app.destroy();
     } finally { globalThis.document = prevDoc; }
 });
+
+test('PlayerView updates morphing play state and progress bar width', () => {
+    const prevDoc = globalThis.document;
+    const els = new Map();
+    const getOrMake = (id) => {
+        if (!els.has(id)) {
+            const cls = new Set();
+            els.set(id, {
+                innerHTML: '', style: {},
+                classList: { toggle: (c, f) => (f ? cls.add(c) : cls.delete(c)), contains: (c) => cls.has(c) }
+            });
+        }
+        return els.get(id);
+    };
+    globalThis.document = { getElementById: getOrMake };
+    try {
+        const pv = new PlayerView(new LanguageManager('fa'));
+        pv.setPlayingState(true);
+        assert.equal(getOrMake('play-pause-btn').classList.contains('is-playing'), true);
+        pv.updateProgress(15, 60);
+        assert.equal(getOrMake('player-progress-fill').style.width, '25.00%');
+    } finally { globalThis.document = prevDoc; }
+});
+
+test('AppStateModel & SurahController respect resumeOnStart and trackLastRead toggles', async () => {
+    const storage = new StorageModel(createMemoryStorage());
+    const state = new AppStateModel(storage);
+    state.saveBookmark(12, 16);
+    assert.deepEqual(state.get().lastReadBookmark, { surah: 12, ayah: 16 });
+
+    state.setPreference('trackLastRead', 'track-last-read', false);
+    state.saveBookmark(2, 5);
+    assert.deepEqual(state.get().lastReadBookmark, { surah: 12, ayah: 16 });
+
+    const prevDoc = globalThis.document;
+    globalThis.document = {
+        getElementById: () => null, querySelectorAll: () => [], querySelector: () => null,
+        documentElement: { style: { setProperty: () => {} } }, body: { setAttribute: () => {}, removeAttribute: () => {} }
+    };
+    try {
+        const lang = new LanguageManager('fa');
+        const sc = new SurahController({
+            stateModel: state,
+            apiModel: { getCacheCount: () => 0 },
+            surahView: new SurahView(lang),
+            drawerView: new DrawerView(lang),
+            statsView: new StatsView(lang),
+            lang
+        });
+        state.setState({ currentSurah: 12, currentAyahsData: [{ numberInSurah: 1 }, { numberInSurah: 2 }] });
+        sc.recordVisibleAyah(1);
+        assert.deepEqual(state.get().lastReadBookmark, { surah: 12, ayah: 16 });
+
+        state.setPreference('trackLastRead', 'track-last-read', true);
+        sc.recordVisibleAyah(1);
+        assert.deepEqual(state.get().lastReadBookmark, { surah: 12, ayah: 2 });
+    } finally { globalThis.document = prevDoc; }
+});

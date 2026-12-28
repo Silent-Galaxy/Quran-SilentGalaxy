@@ -136,21 +136,21 @@ export class SettingsView {
     }
 
     syncInputs(state) {
-        const assignVal = (id, val) => { const el = byId(id); if (el) el.value = String(val); };
-        assignVal('ui-lang-select', state.uiLang);
-        assignVal('qari-select', state.qari);
-        assignVal('arabic-font-select', state.arabicFont);
-        assignVal('trans-font-select', state.transFont);
-        assignVal('ar-size-slider', state.arabicSize);
-        assignVal('trans-size-slider', state.transSize);
-        assignVal('brightness-slider', state.brightness);
-
-        const transToggle = byId('trans-toggle');
-        if (transToggle) transToggle.checked = Boolean(state.showTranslation);
-
-        const bismillahToggle = byId('bismillah-toggle');
-        if (bismillahToggle) bismillahToggle.checked = Boolean(state.playBismillahOnStart);
-
+        const vals = {
+            'ui-lang-select': state.uiLang, 'qari-select': state.qari,
+            'arabic-font-select': state.arabicFont, 'trans-font-select': state.transFont,
+            'ar-size-slider': state.arabicSize, 'trans-size-slider': state.transSize,
+            'brightness-slider': state.brightness
+        };
+        const checks = {
+            'trans-toggle': state.showTranslation,
+            'bismillah-toggle': state.playBismillahOnStart,
+            'resume-on-start-toggle': state.resumeOnStart,
+            'track-reading-toggle': state.trackLastRead,
+            'auto-scroll-toggle': state.autoScroll
+        };
+        Object.entries(vals).forEach(([id, v]) => { const el = byId(id); if (el) el.value = String(v); });
+        Object.entries(checks).forEach(([id, v]) => { const el = byId(id); if (el) el.checked = Boolean(v); });
         this.setTranslationSectionDisabled(!state.showTranslation);
         this.renderTranslationCheckboxes(state.selectedTranslations);
         this.applyTheme(state.theme);
@@ -158,12 +158,14 @@ export class SettingsView {
         this.applyBrightness(state.brightness);
     }
 
+    syncAutoScroll(enabled) {
+        const el = byId('auto-scroll-toggle');
+        if (el) el.checked = Boolean(enabled);
+    }
+
     applyTheme(themeName) {
-        if (themeName) {
-            document.body.setAttribute('data-theme', themeName);
-        } else {
-            document.body.removeAttribute('data-theme');
-        }
+        if (themeName) document.body.setAttribute('data-theme', themeName);
+        else document.body.removeAttribute('data-theme');
         document.querySelectorAll('#theme-swatches .swatch').forEach((el) => {
             el.classList.toggle('selected', el.dataset.themeValue === (themeName || ''));
         });

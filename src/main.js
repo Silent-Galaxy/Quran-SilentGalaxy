@@ -22,7 +22,8 @@ function createApplication() {
     let playerController = null;
     const audioModel = new AudioEngineModel(document.getElementById('audio-engine'), {
         onEnded: () => playerController?.handleAudioEnded(),
-        onError: () => playerController?.handleAudioError()
+        onError: () => playerController?.handleAudioError(),
+        onProgress: (cur, dur) => playerController?.handleAudioProgress(cur, dur)
     });
 
     const surahView = new SurahView(lang);

@@ -16,6 +16,7 @@ export class PlayerView {
     setPlayingState(isPlaying) {
         const btn = byId('play-pause-btn');
         if (!btn) return;
+        btn.classList.toggle('is-playing', Boolean(isPlaying));
         btn.innerHTML = isPlaying
             ? '<i class="fa-solid fa-pause"></i>'
             : '<i class="fa-solid fa-play"></i>';
@@ -68,5 +69,12 @@ export class PlayerView {
                 muteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
             }
         }
+    }
+
+    updateProgress(currentTime, duration) {
+        const fill = byId('player-progress-fill');
+        if (!fill) return;
+        const pct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+        fill.style.width = `${pct.toFixed(2)}%`;
     }
 }

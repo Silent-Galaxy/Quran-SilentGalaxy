@@ -15,6 +15,8 @@ export const STORAGE_KEYS = {
     BRIGHTNESS: 'screen-brightness',
     AUTO_SCROLL: 'auto-scroll',
     PLAY_BISMILLAH: 'play-bismillah',
+    RESUME_ON_START: 'resume-on-start',
+    TRACK_LAST_READ: 'track-last-read',
     READ_COUNT: 'read-ayahs-count',
     NETWORK_BYTES: 'used-network-bytes',
     BOOKMARK: 'last-bookmark'

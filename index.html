@@ -77,49 +77,41 @@
     </main>
 
     <footer class="bottom-player">
-        <div class="player-top-row">
-            <div class="play-mode-group">
-                <button class="mode-btn" id="mode-single" type="button" data-i18n-title="modeSingleTitle" title="فقط تلاوت همین یک آیه">
-                    <i class="fa-solid fa-1"></i> <span data-i18n="modeSingle">تک‌آیه</span>
-                </button>
-                <button class="mode-btn active" id="mode-surah" type="button" data-i18n-title="modeSurahTitle" title="پخش ترتیبی سوره فعلی">
-                    <i class="fa-solid fa-list-check"></i> <span data-i18n="modeSurah">سوره</span>
-                </button>
-                <button class="mode-btn" id="mode-khatm" type="button" data-i18n-title="modeKhatmTitle" title="ختم خودکار و بدون وقفه کل قرآن">
-                    <i class="fa-solid fa-infinity"></i> <span data-i18n="modeKhatm">ختم پیوسته</span>
-                </button>
-            </div>
-
-            <div class="player-audio-tools">
-                <button class="rate-btn" id="playback-rate-btn" type="button" data-i18n-title="playbackRateTitle" title="تغییر سرعت تلاوت">1x</button>
-                <div class="volume-box" data-i18n-title="volumeTitle" title="تنظیم بلندی صدای تلاوت">
-                    <button class="icon-btn" id="mute-btn" type="button" data-i18n-title="muteTitle" title="بی‌صدا / باصدا" style="width:28px; height:28px; font-size:0.9rem;">
-                        <i class="fa-solid fa-volume-high"></i>
-                    </button>
-                    <input type="range" id="volume-slider" min="0" max="1" step="0.02" value="1">
-                    <span id="volume-percent">۱۰۰٪</span>
-                </div>
-                <button class="icon-btn" id="stop-audio-btn" type="button" data-i18n-title="stopTitle" title="توقف کامل قرائت">
-                    <i class="fa-solid fa-stop"></i>
-                </button>
-            </div>
+        <div class="player-progress-track" id="player-progress-track" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="player-progress-fill" id="player-progress-fill"></div>
         </div>
-
-        <div class="player-row">
+        <div class="player-dock-row">
             <div class="player-meta-info">
                 <span id="current-playing-ayah">آیه ۱</span>
                 <span id="current-qari-name">مشاری العفاسی</span>
             </div>
-
-            <div class="player-controls">
-                <button class="icon-btn" id="prev-ayah-btn" type="button" data-i18n-title="prevAyahTitle" title="آیه قبلی"><i class="fa-solid fa-backward-step"></i></button>
-                <button class="play-btn" id="play-pause-btn" type="button"><i class="fa-solid fa-play"></i></button>
-                <button class="icon-btn" id="next-ayah-btn" type="button" data-i18n-title="nextAyahTitle" title="آیه بعدی"><i class="fa-solid fa-forward-step"></i></button>
+            <div class="player-core-cluster">
+                <div class="player-transport">
+                    <button class="icon-btn step-btn" id="prev-ayah-btn" type="button" data-i18n-title="prevAyahTitle" title="آیه قبلی"><i class="fa-solid fa-backward-step"></i></button>
+                    <button class="play-btn" id="play-pause-btn" type="button"><i class="fa-solid fa-play"></i></button>
+                    <button class="icon-btn step-btn" id="next-ayah-btn" type="button" data-i18n-title="nextAyahTitle" title="آیه بعدی"><i class="fa-solid fa-forward-step"></i></button>
+                    <button class="icon-btn stop-btn" id="stop-audio-btn" type="button" data-i18n-title="stopTitle" title="توقف کامل قرائت"><i class="fa-solid fa-stop"></i></button>
+                </div>
+                <span class="player-divider" aria-hidden="true"></span>
+                <div class="player-audio-tools">
+                    <button class="rate-btn" id="playback-rate-btn" type="button" data-i18n-title="playbackRateTitle" title="تغییر سرعت تلاوت">1x</button>
+                    <div class="volume-box" data-i18n-title="volumeTitle" title="تنظیم بلندی صدای تلاوت">
+                        <button class="icon-btn mute-icon-btn" id="mute-btn" type="button" data-i18n-title="muteTitle" title="بی‌صدا / باصدا"><i class="fa-solid fa-volume-high"></i></button>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.02" value="1">
+                        <span id="volume-percent">۱۰۰٪</span>
+                    </div>
+                </div>
             </div>
-
-            <div class="header-actions">
-                <button class="icon-btn" id="download-surah-btn" type="button" data-i18n-title="downloadSurahTitle" title="دانلود کل صوت‌های این سوره"><i class="fa-solid fa-download"></i></button>
-                <button class="icon-btn active" id="auto-scroll-btn" type="button" data-i18n-title="autoScrollTitle" title="دنبالگر خودکار خط"><i class="fa-solid fa-eye"></i></button>
+            <div class="player-end-tools">
+                <div class="play-mode-group">
+                    <button class="mode-btn" id="mode-single" type="button" data-i18n-title="modeSingleTitle" title="فقط تلاوت همین یک آیه"><i class="fa-solid fa-1"></i> <span data-i18n="modeSingle">تک‌آیه</span></button>
+                    <button class="mode-btn active" id="mode-surah" type="button" data-i18n-title="modeSurahTitle" title="پخش ترتیبی سوره فعلی"><i class="fa-solid fa-list-check"></i> <span data-i18n="modeSurah">سوره</span></button>
+                    <button class="mode-btn" id="mode-khatm" type="button" data-i18n-title="modeKhatmTitle" title="ختم خودکار و بدون وقفه کل قرآن"><i class="fa-solid fa-infinity"></i> <span data-i18n="modeKhatm">ختم پیوسته</span></button>
+                </div>
+                <div class="player-util-actions">
+                    <button class="icon-btn active" id="auto-scroll-btn" type="button" data-i18n-title="autoScrollTitle" title="دنبالگر خودکار خط"><i class="fa-solid fa-eye"></i></button>
+                    <button class="icon-btn" id="download-surah-btn" type="button" data-i18n-title="downloadSurahTitle" title="دانلود کل صوت‌های این سوره"><i class="fa-solid fa-download"></i></button>
+                </div>
             </div>
         </div>
     </footer>
@@ -179,14 +171,14 @@
         }
     </script>
     <script type="importmap" data-cfasync="false">{"imports":{
-      "./src/main.js":"./src/main.js?v=3.2.0",
-      "./src/language/LanguageManager.js":"./src/language/LanguageManager.js?v=3.2.0","./src/language/fa.js":"./src/language/fa.js?v=3.2.0","./src/language/en.js":"./src/language/en.js?v=3.2.0","./src/language/ar.js":"./src/language/ar.js?v=3.2.0",
-      "./src/model/ConfigModel.js":"./src/model/ConfigModel.js?v=3.2.0","./src/model/StorageModel.js":"./src/model/StorageModel.js?v=3.2.0","./src/model/AppStateModel.js":"./src/model/AppStateModel.js?v=3.2.0","./src/model/QuranApiModel.js":"./src/model/QuranApiModel.js?v=3.2.0","./src/model/TajweedParserModel.js":"./src/model/TajweedParserModel.js?v=3.2.0","./src/model/AudioEngineModel.js":"./src/model/AudioEngineModel.js?v=3.2.0",
-      "./src/view/DomHelpers.js":"./src/view/DomHelpers.js?v=3.2.0","./src/view/SurahView.js":"./src/view/SurahView.js?v=3.2.0","./src/view/PlayerView.js":"./src/view/PlayerView.js?v=3.2.0","./src/view/DrawerView.js":"./src/view/DrawerView.js?v=3.2.0","./src/view/SettingsTemplate.js":"./src/view/SettingsTemplate.js?v=3.2.0","./src/view/SettingsView.js":"./src/view/SettingsView.js?v=3.2.0","./src/view/StatsView.js":"./src/view/StatsView.js?v=3.2.0",
-      "./src/controller/AppController.js":"./src/controller/AppController.js?v=3.2.0","./src/controller/BismillahManager.js":"./src/controller/BismillahManager.js?v=3.2.0","./src/controller/SurahController.js":"./src/controller/SurahController.js?v=3.2.0","./src/controller/PlayerController.js":"./src/controller/PlayerController.js?v=3.2.0","./src/controller/SettingsController.js":"./src/controller/SettingsController.js?v=3.2.0"
+      "./src/main.js":"./src/main.js?v=3.3.0",
+      "./src/language/LanguageManager.js":"./src/language/LanguageManager.js?v=3.3.0","./src/language/fa.js":"./src/language/fa.js?v=3.3.0","./src/language/en.js":"./src/language/en.js?v=3.3.0","./src/language/ar.js":"./src/language/ar.js?v=3.3.0",
+      "./src/model/ConfigModel.js":"./src/model/ConfigModel.js?v=3.3.0","./src/model/StorageModel.js":"./src/model/StorageModel.js?v=3.3.0","./src/model/AppStateModel.js":"./src/model/AppStateModel.js?v=3.3.0","./src/model/QuranApiModel.js":"./src/model/QuranApiModel.js?v=3.3.0","./src/model/TajweedParserModel.js":"./src/model/TajweedParserModel.js?v=3.3.0","./src/model/AudioEngineModel.js":"./src/model/AudioEngineModel.js?v=3.3.0",
+      "./src/view/DomHelpers.js":"./src/view/DomHelpers.js?v=3.3.0","./src/view/SurahView.js":"./src/view/SurahView.js?v=3.3.0","./src/view/PlayerView.js":"./src/view/PlayerView.js?v=3.3.0","./src/view/DrawerView.js":"./src/view/DrawerView.js?v=3.3.0","./src/view/SettingsTemplate.js":"./src/view/SettingsTemplate.js?v=3.3.0","./src/view/SettingsView.js":"./src/view/SettingsView.js?v=3.3.0","./src/view/StatsView.js":"./src/view/StatsView.js?v=3.3.0",
+      "./src/controller/AppController.js":"./src/controller/AppController.js?v=3.3.0","./src/controller/BismillahManager.js":"./src/controller/BismillahManager.js?v=3.3.0","./src/controller/SurahController.js":"./src/controller/SurahController.js?v=3.3.0","./src/controller/PlayerController.js":"./src/controller/PlayerController.js?v=3.3.0","./src/controller/SettingsController.js":"./src/controller/SettingsController.js?v=3.3.0"
     }}</script>
     <script type="module" data-cfasync="false">
-        import('./src/main.js?v=3.2.0').catch((err) => {
+        import('./src/main.js?v=3.3.0').catch((err) => {
             const box = document.getElementById('file-protocol-warning');
             if (box) {
                 box.style.display = 'block';

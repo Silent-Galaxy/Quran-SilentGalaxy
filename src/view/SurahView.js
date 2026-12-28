@@ -4,6 +4,9 @@ import { byId } from './DomHelpers.js';
 export class SurahView {
     constructor(languageManager) {
         this.lang = languageManager;
+        this.readingObserver = null;
+        this.trackTimer = null;
+        this.suppressTrackUntil = 0;
     }
 
     showLoader(show) {
@@ -81,6 +84,7 @@ export class SurahView {
             const card = document.createElement('article');
             card.className = 'ayah-card';
             card.id = `ayah-card-${index}`;
+            card.dataset.ayahIndex = String(index);
 
             const transHtml = ayah.translations.map((tr) => `
                 <div class="ayah-trans-item ${tr.dir === 'ltr' ? 'en-trans' : ''}" dir="${escapeHtml(tr.dir)}">
@@ -118,7 +122,7 @@ export class SurahView {
         container.replaceChildren(fragment);
     }
 
-    highlightAyah(index, autoScroll) {
+    highlightAyah(index, autoScroll, behavior = 'smooth') {
         document.querySelectorAll('.ayah-card.active-reading')
             .forEach((el) => el.classList.remove('active-reading'));
 
@@ -127,8 +131,29 @@ export class SurahView {
 
         activeCard.classList.add('active-reading');
         if (autoScroll) {
-            activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            activeCard.scrollIntoView({ behavior, block: 'center' });
         }
+    }
+
+    pauseTracking(ms = 800) {
+        this.suppressTrackUntil = Date.now() + ms;
+    }
+
+    observeReadingPosition(onAyahVisible) {
+        this.readingObserver?.disconnect();
+        clearTimeout(this.trackTimer);
+        if (typeof IntersectionObserver === 'undefined' || !onAyahVisible) return;
+        const cards = document.querySelectorAll('#ayahs-container .ayah-card');
+        if (!cards.length) return;
+        this.readingObserver = new IntersectionObserver((entries) => {
+            if (Date.now() < this.suppressTrackUntil) return;
+            const visible = entries.find((e) => e.isIntersecting);
+            if (!visible) return;
+            const idx = Number(visible.target.dataset.ayahIndex);
+            clearTimeout(this.trackTimer);
+            this.trackTimer = setTimeout(() => onAyahVisible(idx), 450);
+        }, { rootMargin: '-20% 0px -60% 0px', threshold: 0.01 });
+        cards.forEach((c) => this.readingObserver.observe(c));
     }
 
     setTranslationVisibility(show) {

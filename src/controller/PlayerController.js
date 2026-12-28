@@ -52,6 +52,7 @@ export class PlayerController {
         this.state.setState({ currentAyahIndex: index });
         this.surahView.highlightAyah(index, st.autoScroll);
         this.playerView.setCurrentAyahLabel(ayah.numberInSurah);
+        this.playerView.updateProgress?.(0, 0);
         const ok = await this.audio.playUrl(ayah.audio, st.volume, st.playbackRate);
         this.playerView.setPlayingState(ok);
         if (!ok) return;
@@ -91,6 +92,7 @@ export class PlayerController {
         this.bismillah.cancel();
         this.audio.stop();
         this.playerView.setPlayingState(false);
+        this.playerView.updateProgress?.(0, 0);
     }
 
     async playNext() {
@@ -124,6 +126,14 @@ export class PlayerController {
     handleAudioError() {
         this.playerView.setPlayingState(false);
         showToast(this.lang.t('toastAudioError'), 'error');
+    }
+
+    handleAudioProgress(currentTime, duration) {
+        this.playerView.updateProgress?.(currentTime, duration);
+    }
+
+    seekToRatio(ratio) {
+        this.audio.seekRatio?.(ratio);
     }
 
     setPlayMode(mode) {

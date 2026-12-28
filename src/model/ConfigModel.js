@@ -136,5 +136,7 @@ export const DEFAULT_PREFERENCES = {
     playbackRate: 1,
     brightness: 100,
     autoScroll: true,
-    playBismillahOnStart: true
+    playBismillahOnStart: true,
+    resumeOnStart: true,
+    trackLastRead: true
 };

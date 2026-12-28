@@ -15,6 +15,9 @@ export class AudioEngineModel {
         this.audio.addEventListener('error', () => {
             this.handlers.onError?.();
         });
+        this.audio.addEventListener('timeupdate', () => {
+            this.handlers.onProgress?.(this.audio.currentTime || 0, this.audio.duration || 0);
+        });
     }
 
     isPaused() {
@@ -81,6 +84,12 @@ export class AudioEngineModel {
         if (!this.audio) return;
         this.audio.pause();
         this.audio.currentTime = 0;
+    }
+
+    seekRatio(ratio) {
+        if (!this.audio || !Number.isFinite(this.audio.duration) || this.audio.duration <= 0) return;
+        const clamped = Math.min(1, Math.max(0, Number(ratio) || 0));
+        this.audio.currentTime = clamped * this.audio.duration;
     }
 
     preload(url) {

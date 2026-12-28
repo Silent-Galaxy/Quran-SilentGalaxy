@@ -92,6 +92,21 @@ export class SettingsController {
         if (!enabled) this.audio?.stopBismillah();
     }
 
+    setResumeOnStart(enabled) {
+        this.state.setPreference('resumeOnStart', STORAGE_KEYS.RESUME_ON_START, Boolean(enabled));
+    }
+
+    setTrackLastRead(enabled) {
+        this.state.setPreference('trackLastRead', STORAGE_KEYS.TRACK_LAST_READ, Boolean(enabled));
+    }
+
+    setAutoScroll(enabled) {
+        const val = Boolean(enabled);
+        this.state.setPreference('autoScroll', STORAGE_KEYS.AUTO_SCROLL, val);
+        this.playerView.setAutoScroll(val);
+        this.settingsView.syncAutoScroll(val);
+    }
+
     setArabicFont(fontFamily) {
         this.state.setPreference('arabicFont', STORAGE_KEYS.AR_FONT, fontFamily);
         this.settingsView.applyTypography(this.state.get());

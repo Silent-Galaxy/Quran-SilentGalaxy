@@ -189,5 +189,4 @@
 @media (max-width: 600px) {
     .ayah-card { padding: 14px; }
     .quick-nav-btn { padding: 6px 10px; font-size: 0.76rem; }
-    .volume-box input[type="range"] { width: 52px; }
 }

@@ -21,12 +21,17 @@ export class AppController {
         this.bindGlobalEvents();
         this.startUsageTracker();
 
+        const st = this.state.get();
+        const startSurah = (st.resumeOnStart && st.lastReadBookmark?.surah) || st.currentSurah;
+        const startIdx = st.resumeOnStart ? Math.max(0, (st.lastReadBookmark?.ayah || 1) - 1) : 0;
+        if (st.resumeOnStart) this.state.setState({ currentSurah: startSurah, currentAyahIndex: startIdx });
         this.playerCtrl.playStartupBismillah();
         await this.surahCtrl.loadSurahsMeta();
-        await this.surahCtrl.loadSurah(this.state.get().currentSurah, 0);
-        this.playerCtrl.playerView.setCurrentAyahLabel(
-            this.state.get().currentAyahsData[0]?.numberInSurah || 1
-        );
+        await this.surahCtrl.loadSurah(startSurah, startIdx, {
+            preserveBookmark: true, scrollOnLoad: st.resumeOnStart && startIdx > 0
+        });
+        const cur = this.state.get();
+        this.playerCtrl.playerView.setCurrentAyahLabel(cur.currentAyahsData[cur.currentAyahIndex]?.numberInSurah || 1);
     }
 
     startUsageTracker() {
@@ -49,13 +54,11 @@ export class AppController {
     }
 
     openPopup(id) {
-        const isOpen = togglePopup(id);
-        if (id === 'surah-drawer' && isOpen) {
-            const searchInput = byId('surah-search');
-            this.surahCtrl.filterSurahs(searchInput?.value || '');
-            this.drawerView.scrollToActiveSurah();
-            setTimeout(() => searchInput?.focus(), 140);
-        }
+        if (!togglePopup(id) || id !== 'surah-drawer') return;
+        const searchInput = byId('surah-search');
+        this.surahCtrl.filterSurahs(searchInput?.value || '');
+        this.drawerView.scrollToActiveSurah();
+        setTimeout(() => searchInput?.focus(), 140);
     }
 
     bindGlobalEvents() {
@@ -65,7 +68,7 @@ export class AppController {
             'settings-open-btn': () => this.openPopup('settings-modal'),
             'prev-surah-btn': () => this.surahCtrl.navigateSurah(-1),
             'next-surah-btn': () => this.surahCtrl.navigateSurah(1),
-            'last-read-badge': () => this.surahCtrl.resumeLastRead()
+            'last-read-badge': async () => { await this.surahCtrl.resumeLastRead(); const s = this.state.get(); this.playerCtrl.playerView.setCurrentAyahLabel(s.currentAyahsData[s.currentAyahIndex]?.numberInSurah || 1); }
         });
         ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => {
             byId(id)?.addEventListener('click', (e) => { if (e.target.id === id) togglePopup(id, false); });
@@ -82,12 +85,12 @@ export class AppController {
         byId('ayahs-container')?.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-action]');
             if (!btn) return;
-            const index = Number(btn.dataset.index);
+            const idx = Number(btn.dataset.index);
             const { action } = btn.dataset;
-            if (action === 'play-ayah') return this.playerCtrl.playAyahByIndex(index);
-            if (action === 'copy-ayah') return this.surahCtrl.copyAyah(index);
+            if (action === 'play-ayah') return this.playerCtrl.playAyahByIndex(idx);
+            if (action === 'copy-ayah') return this.surahCtrl.copyAyah(idx);
             const st = this.state.get();
-            const ayah = action === 'download-ayah' && st.currentAyahsData[index];
+            const ayah = action === 'download-ayah' && st.currentAyahsData[idx];
             if (ayah) this.playerCtrl.downloadAyahAudio(ayah.audio, `Surah_${st.currentSurah}_Ayah_${ayah.numberInSurah}`);
         });
     }
@@ -102,19 +105,21 @@ export class AppController {
             'prev-ayah-btn': () => this.playerCtrl.playPrev(),
             'next-ayah-btn': () => this.playerCtrl.playNext(),
             'download-surah-btn': () => this.playerCtrl.downloadFullSurahAudio(),
-            'auto-scroll-btn': () => this.playerCtrl.toggleAutoScroll()
+            'auto-scroll-btn': () => this.settingsCtrl.setAutoScroll(!this.state.get().autoScroll)
         });
         byId('volume-slider')?.addEventListener('input', (e) => this.playerCtrl.setVolume(e.target.value));
+        byId('player-progress-track')?.addEventListener('click', (e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            if (r.width > 0) this.playerCtrl.seekToRatio((e.clientX - r.left) / r.width);
+        });
     }
 
     bindDrawerEvents() {
         const searchEl = byId('surah-search');
         searchEl?.addEventListener('input', (e) => this.surahCtrl.filterSurahs(e.target.value));
-        byId('close-drawer-btn')?.addEventListener('click', () => togglePopup('surah-drawer', false));
-        byId('clear-surah-search')?.addEventListener('click', () => {
-            if (searchEl) searchEl.value = '';
-            this.surahCtrl.filterSurahs('');
-            searchEl?.focus();
+        this.bindClicks({
+            'close-drawer-btn': () => togglePopup('surah-drawer', false),
+            'clear-surah-search': () => { if (searchEl) searchEl.value = ''; this.surahCtrl.filterSurahs(''); searchEl?.focus(); }
         });
         document.querySelector('#surah-drawer .drawer-filter-chips')?.addEventListener('click', (e) => {
             const btn = e.target.closest('.drawer-filter-btn[data-revelation-filter]');
@@ -137,7 +142,10 @@ export class AppController {
             'arabic-font-select': (t) => this.settingsCtrl.setArabicFont(t.value),
             'trans-font-select': (t) => this.settingsCtrl.setTransFont(t.value),
             'qari-select': (t) => this.settingsCtrl.setQari(t.value),
-            'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked)
+            'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
+            'resume-on-start-toggle': (t) => this.settingsCtrl.setResumeOnStart(t.checked),
+            'track-reading-toggle': (t) => this.settingsCtrl.setTrackLastRead(t.checked),
+            'auto-scroll-toggle': (t) => this.settingsCtrl.setAutoScroll(t.checked)
         };
         const onInput = {
             'ar-size-slider': (t) => this.settingsCtrl.setFontSize('ar', t.value),

@@ -74,6 +74,22 @@ export function buildSettingsShellHtml(t, opts) {
                     <label class="m3-switch"><input type="checkbox" id="bismillah-toggle"><span class="m3-slider"></span></label>
                 </div>
             </div>
+
+            <div class="setting-section">
+                <div class="setting-section-title"><i class="fa-solid fa-bookmark"></i> <span>${t('trackingSection')}</span></div>
+                <div class="setting-row">
+                    <span class="setting-label">${t('resumeOnStartLabel')}</span>
+                    <label class="m3-switch"><input type="checkbox" id="resume-on-start-toggle"><span class="m3-slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label">${t('trackReadingLabel')}</span>
+                    <label class="m3-switch"><input type="checkbox" id="track-reading-toggle"><span class="m3-slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label">${t('autoScrollLabel')}</span>
+                    <label class="m3-switch"><input type="checkbox" id="auto-scroll-toggle"><span class="m3-slider"></span></label>
+                </div>
+            </div>
         </div>
 
         <div class="m3-tab-panel ${activeTab === 'typography' ? 'active' : ''}" id="settings-panel-typography"
