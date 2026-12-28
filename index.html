@@ -158,15 +158,40 @@
     </aside>
 
     <audio id="audio-engine" preload="auto"></audio>
-    <script>
+    <script data-cfasync="false">
         if (window.location.protocol === 'file:') {
             const box = document.getElementById('file-protocol-warning');
             if (box) {
                 box.style.display = 'block';
                 box.textContent = 'برای اجرای ماژول‌های ES6 بدون محدودیت CORS مرورگر، پروژه را از طریق وب‌سرور محلی (مانند python3 -m http.server 8000 یا Live Server) اجرا کنید.';
             }
+        } else {
+            setTimeout(() => {
+                if (!window.__QURAN_BOOTING) {
+                    const box = document.getElementById('file-protocol-warning');
+                    if (box && !box.textContent) {
+                        box.style.display = 'block';
+                        box.textContent = 'بارگذاری ماژول‌های برنامه با تأخیر یا خطا مواجه شد. لطفاً با Ctrl+Shift+R کش مرورگر را پاک کنید یا کنسول (F12) را بررسی نمایید.';
+                    }
+                }
+            }, 3500);
         }
     </script>
-    <script type="module" data-cfasync="false" src="src/main.js?v=3.1.1"></script>
+    <script type="importmap" data-cfasync="false">{"imports":{
+      "./src/main.js":"./src/main.js?v=3.1.2",
+      "./src/language/LanguageManager.js":"./src/language/LanguageManager.js?v=3.1.2","./src/language/fa.js":"./src/language/fa.js?v=3.1.2","./src/language/en.js":"./src/language/en.js?v=3.1.2","./src/language/ar.js":"./src/language/ar.js?v=3.1.2",
+      "./src/model/ConfigModel.js":"./src/model/ConfigModel.js?v=3.1.2","./src/model/StorageModel.js":"./src/model/StorageModel.js?v=3.1.2","./src/model/AppStateModel.js":"./src/model/AppStateModel.js?v=3.1.2","./src/model/QuranApiModel.js":"./src/model/QuranApiModel.js?v=3.1.2","./src/model/TajweedParserModel.js":"./src/model/TajweedParserModel.js?v=3.1.2","./src/model/AudioEngineModel.js":"./src/model/AudioEngineModel.js?v=3.1.2",
+      "./src/view/DomHelpers.js":"./src/view/DomHelpers.js?v=3.1.2","./src/view/SurahView.js":"./src/view/SurahView.js?v=3.1.2","./src/view/PlayerView.js":"./src/view/PlayerView.js?v=3.1.2","./src/view/DrawerView.js":"./src/view/DrawerView.js?v=3.1.2","./src/view/SettingsView.js":"./src/view/SettingsView.js?v=3.1.2","./src/view/StatsView.js":"./src/view/StatsView.js?v=3.1.2",
+      "./src/controller/AppController.js":"./src/controller/AppController.js?v=3.1.2","./src/controller/SurahController.js":"./src/controller/SurahController.js?v=3.1.2","./src/controller/PlayerController.js":"./src/controller/PlayerController.js?v=3.1.2","./src/controller/SettingsController.js":"./src/controller/SettingsController.js?v=3.1.2"
+    }}</script>
+    <script type="module" data-cfasync="false">
+        import('./src/main.js?v=3.1.2').catch((err) => {
+            const box = document.getElementById('file-protocol-warning');
+            if (box) {
+                box.style.display = 'block';
+                box.textContent = `خطا در بارگذاری ماژول‌ها: ${err?.message || err}`;
+            }
+        });
+    </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 export function byId(id) {
-    return document.getElementById(id);
+    return typeof document !== 'undefined' ? document.getElementById(id) : null;
 }
 
 export function showToast(message, type = 'info', duration = 3000) {
@@ -22,7 +22,11 @@ export function showToast(message, type = 'info', duration = 3000) {
     toast.append(icon, textSpan);
     container.appendChild(toast);
 
-    requestAnimationFrame(() => toast.classList.add('show'));
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => toast.classList.add('show'));
+    } else {
+        toast.classList.add('show');
+    }
     setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 260);

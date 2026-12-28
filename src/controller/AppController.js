@@ -9,6 +9,7 @@ export class AppController {
         this.settingsCtrl = settingsController;
         this.drawerView = drawerView;
         this.statsView = statsView;
+        this.usageTimer = null;
     }
 
     async bootstrap() {
@@ -29,11 +30,19 @@ export class AppController {
     }
 
     startUsageTracker() {
-        setInterval(() => {
+        if (this.usageTimer) clearInterval(this.usageTimer);
+        this.usageTimer = setInterval(() => {
             const nextSec = this.state.get().appUsageSeconds + 1;
             this.state.setState({ appUsageSeconds: nextSec });
             this.statsView.updateTime(nextSec);
         }, 1000);
+    }
+
+    destroy() {
+        if (this.usageTimer) {
+            clearInterval(this.usageTimer);
+            this.usageTimer = null;
+        }
     }
 
     openPopup(id) {

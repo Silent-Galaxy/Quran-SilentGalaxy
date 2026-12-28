@@ -8,10 +8,10 @@ import { PlayerView } from './view/PlayerView.js';
 import { SettingsView } from './view/SettingsView.js';
 import { StatsView } from './view/StatsView.js';
 import { SurahView } from './view/SurahView.js';
-import { AppController } from './controller/AppController.js?v=3.1.1';
-import { PlayerController } from './controller/PlayerController.js?v=3.1.1';
-import { SettingsController } from './controller/SettingsController.js?v=3.1.1';
-import { SurahController } from './controller/SurahController.js?v=3.1.1';
+import { AppController } from './controller/AppController.js';
+import { PlayerController } from './controller/PlayerController.js';
+import { SettingsController } from './controller/SettingsController.js';
+import { SurahController } from './controller/SurahController.js';
 
 function createApplication() {
     const storageModel = new StorageModel();
@@ -75,6 +75,7 @@ function createApplication() {
 }
 
 async function startApp() {
+    window.__QURAN_BOOTING = true;
     try {
         const app = createApplication();
         await app.bootstrap();

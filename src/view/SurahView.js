@@ -38,7 +38,7 @@ export class SurahView {
         if (currentSurah > 1) {
             prevBtn.disabled = false;
             const prevMeta = surahsMeta[currentSurah - 2];
-            prevLabel.textContent = isEn ? prevMeta.englishName : prevMeta.name;
+            prevLabel.textContent = prevMeta ? (isEn ? prevMeta.englishName : prevMeta.name) : this.lang.t('prevSurah');
         } else {
             prevBtn.disabled = true;
             prevLabel.textContent = this.lang.t('startOfQuran');
@@ -47,7 +47,7 @@ export class SurahView {
         if (currentSurah < 114) {
             nextBtn.disabled = false;
             const nextMeta = surahsMeta[currentSurah];
-            nextLabel.textContent = isEn ? nextMeta.englishName : nextMeta.name;
+            nextLabel.textContent = nextMeta ? (isEn ? nextMeta.englishName : nextMeta.name) : this.lang.t('nextSurah');
         } else {
             nextBtn.disabled = true;
             nextLabel.textContent = this.lang.t('endOfQuran');

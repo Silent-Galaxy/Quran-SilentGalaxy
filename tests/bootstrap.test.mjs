@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { LanguageManager } from '../src/language/LanguageManager.js';
+import { StorageModel } from '../src/model/StorageModel.js';
+import { AppStateModel } from '../src/model/AppStateModel.js';
+import { QuranApiModel } from '../src/model/QuranApiModel.js';
+import { SurahView } from '../src/view/SurahView.js';
+import { PlayerView } from '../src/view/PlayerView.js';
+import { DrawerView } from '../src/view/DrawerView.js';
+import { SettingsView } from '../src/view/SettingsView.js';
+import { StatsView } from '../src/view/StatsView.js';
+import { AppController } from '../src/controller/AppController.js';
+import { SurahController } from '../src/controller/SurahController.js';
+import { PlayerController } from '../src/controller/PlayerController.js';
+import { SettingsController } from '../src/controller/SettingsController.js';
+
+function createMemoryStorage() {
+    const map = new Map();
+    return {
+        getItem: (k) => (map.has(k) ? map.get(k) : null),
+        setItem: (k, v) => map.set(k, String(v))
+    };
+}
+
+test('AppController.bootstrap renders ayahs and activates hamburger drawer button', async () => {
+    const els = new Map();
+    const makeEl = (id = '') => {
+        const cls = new Set();
+        const evs = new Map();
+        return {
+            id, style: {}, dataset: {}, innerHTML: '', textContent: '', value: '', children: [],
+            classList: {
+                add: (...c) => c.forEach((x) => cls.add(x)),
+                remove: (...c) => c.forEach((x) => cls.delete(x)),
+                contains: (c) => cls.has(c),
+                toggle: (c, f) => ((f === undefined ? !cls.has(c) : Boolean(f)) ? (cls.add(c), true) : (cls.delete(c), false))
+            },
+            addEventListener: (k, fn) => evs.set(k, [...(evs.get(k) || []), fn]),
+            trigger: (k) => (evs.get(k) || []).forEach((fn) => fn({ target: { id } })),
+            setAttribute: () => {}, closest: () => null, focus: () => {}, scrollIntoView: () => {},
+            replaceChildren: function (frag) { this.children = frag?.children || []; }
+        };
+    };
+    const prevDoc = globalThis.document;
+    globalThis.document = {
+        title: '',
+        documentElement: { lang: 'fa', dir: 'rtl', style: { setProperty: () => {} } },
+        body: { setAttribute: () => {}, removeAttribute: () => {} },
+        getElementById: (id) => (els.has(id) ? els.get(id) : (els.set(id, makeEl(id)), els.get(id))),
+        querySelectorAll: () => [], querySelector: () => null, addEventListener: () => {},
+        createElement: () => makeEl(), createDocumentFragment: () => ({ children: [], appendChild(c) { this.children.push(c); } })
+    };
+    try {
+        const mockFetch = async (url) => ({
+            ok: true,
+            json: async () => url.endsWith('/surah')
+                ? { data: [
+                    { number: 1, name: 'الفاتحة', englishName: 'Al-Faatiha', revelationType: 'Meccan', numberOfAyahs: 7 },
+                    { number: 2, name: 'البقرة', englishName: 'Al-Baqara', revelationType: 'Medinan', numberOfAyahs: 286 }
+                ] }
+                : url.includes('/ayah/1/') ? { data: { audio: 'https://example.com/b.mp3' } }
+                : { data: [
+                    { name: 'الفاتحة', englishName: 'Al-Faatiha', revelationType: 'Meccan', numberOfAyahs: 1, edition: { identifier: 'quran-uthmani', format: 'text', type: 'quran' }, ayahs: [{ numberInSurah: 1, text: 'بِسْمِ ٱللَّهِ', juz: 1 }] },
+                    { edition: { identifier: 'fa.ansarian', name: 'Ansarian', direction: 'rtl', format: 'text' }, ayahs: [{ text: 'به نام خدا' }] },
+                    { edition: { identifier: 'ar.alafasy', format: 'audio' }, ayahs: [{ audio: 'https://example.com/1.mp3' }] }
+                ] }
+        });
+        const storage = new StorageModel(createMemoryStorage());
+        const stateModel = new AppStateModel(storage);
+        stateModel.setState({ playBismillahOnStart: false });
+        const lang = new LanguageManager('fa');
+        const apiModel = new QuranApiModel(mockFetch);
+        const audioModel = new (await import('../src/model/AudioEngineModel.js')).AudioEngineModel(null);
+        const [sv, pv, dv, setV, stV] = [new SurahView(lang), new PlayerView(lang), new DrawerView(lang), new SettingsView(lang), new StatsView(lang)];
+        const sc = new SurahController({ stateModel, apiModel, surahView: sv, drawerView: dv, statsView: stV, lang });
+        const pc = new PlayerController({ stateModel, apiModel, audioModel, playerView: pv, surahView: sv, statsView: stV, lang, surahController: sc });
+        const setC = new SettingsController({ stateModel, audioModel, settingsView: setV, surahView: sv, playerView: pv, drawerView: dv, statsView: stV, lang, surahController: sc });
+        const app = new AppController({ stateModel, lang, surahController: sc, playerController: pc, settingsController: setC, drawerView: dv, statsView: stV });
+        await app.bootstrap();
+        assert.equal(els.get('ayahs-container').children.length, 1);
+        els.get('drawer-open-btn').trigger('click');
+        assert.equal(els.get('surah-drawer').classList.contains('active-popup'), true);
+        await new Promise((r) => setTimeout(r, 160));
+        app.destroy();
+    } finally { globalThis.document = prevDoc; }
+});
