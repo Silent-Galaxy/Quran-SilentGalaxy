@@ -129,7 +129,7 @@ export class SettingsView {
         const activeMode = isBundled ? 'none' : (state.spokenTranslation || 'none');
         if (byId('qari-select')) byId('qari-select').value = state.qari;
         document.querySelectorAll('#settings-modal-body [data-audio-mode]').forEach((b) => {
-            const on = !isBundled && b.dataset.audioMode === activeMode;
+            const on = !isBundled && (b.getAttribute?.('data-audio-mode') ?? b.dataset?.audioMode) === activeMode;
             b.classList.toggle('active', on);
             b.setAttribute('aria-checked', String(on));
         });

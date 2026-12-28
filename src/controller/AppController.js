@@ -65,9 +65,13 @@ export class AppController {
             'scroll-ayah-btn': () => this.surahCtrl.surahView.highlightAyah(this.state.get().currentAyahIndex, true),
             'last-read-badge': async () => { await this.surahCtrl.resumeLastRead(); const s = this.state.get(); this.playerCtrl.playerView.setCurrentAyahLabel(s.currentAyahsData[s.currentAyahIndex]?.numberInSurah || 1); }
         });
-        ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => byId(id)?.addEventListener('click', (e) => {
-            if (e.target?.id === id || (id === 'settings-modal' && e.target?.closest?.('#close-settings-btn, #close-settings-x-btn'))) togglePopup(id, false);
-        }));
+        ['surah-drawer', 'stats-modal'].forEach((id) => byId(id)?.addEventListener('click', (e) => { if (e.target?.id === id) togglePopup(id, false); }));
+        byId('settings-modal')?.addEventListener('click', (e) => {
+            const t = e.target;
+            if (t?.id === 'settings-modal' || t?.closest?.('#close-settings-btn, #close-settings-x-btn')) return togglePopup('settings-modal', false);
+            const audioBtn = t?.closest?.('[data-audio-mode]');
+            if (audioBtn) { e.preventDefault(); e.stopPropagation(); this.settingsCtrl.setAudioMode(audioBtn.getAttribute('data-audio-mode')); }
+        });
         byId('marks-legend-bar')?.addEventListener('click', (e) => { if (e.target.closest('#close-marks-legend-btn')) this.settingsCtrl.setMarksLegend(false); });
         byId('active-status-bar')?.addEventListener('click', (e) => {
             const act = e.target?.closest?.('[data-status-action]')?.dataset.statusAction;
@@ -153,8 +157,6 @@ export class AppController {
         if (chip) return this.settingsCtrl.setTranslationLangFilter(chip.dataset.transLang);
         const markMode = el.closest('[data-marks-mode]');
         if (markMode) return this.settingsCtrl.setMarksMode(markMode.dataset.marksMode);
-        const audioMode = el.closest('[data-audio-mode]');
-        if (audioMode) return this.settingsCtrl.setAudioMode(audioMode.getAttribute('data-audio-mode'));
         if (el.closest('#clear-trans-search')) { const inp = byId('trans-search-input'); if (inp) { inp.value = ''; inp.focus(); } return this.settingsCtrl.filterTranslations(''); }
         if (el.closest('#reset-trans-default-btn')) return this.settingsCtrl.resetDefaultTranslation();
         if (el.closest('#reset-mark-colors-btn')) return this.settingsCtrl.resetMarkColors();

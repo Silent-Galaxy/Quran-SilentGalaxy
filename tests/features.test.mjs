@@ -97,9 +97,11 @@ test('Settings modal closes cleanly via confirm button, close X button, and back
     };
     try {
         const noop = () => {};
+        let pickedMode = '';
         const app = new AppController({
             stateModel: { get: () => ({}) }, lang: new LanguageManager('fa'),
-            surahController: { surahView: { initScrollTracker: noop } }, playerController: {}, settingsController: {}, drawerView: {}, statsView: {}
+            surahController: { surahView: { initScrollTracker: noop } }, playerController: {},
+            settingsController: { setAudioMode: (m) => { pickedMode = m; } }, drawerView: {}, statsView: {}
         });
         app.bindGlobalEvents();
         const modal = els.get('settings-modal');
@@ -112,6 +114,8 @@ test('Settings modal closes cleanly via confirm button, close X button, and back
         togglePopup('settings-modal', true);
         modal.dispatch('click', { target: { closest: (s) => (s.includes('#close-settings-x-btn') ? {} : null) } });
         assert.equal(modal.classList.contains('active-popup'), false);
+        modal.dispatch('click', { preventDefault: noop, stopPropagation: noop, target: { closest: (s) => (s.includes('[data-audio-mode]') ? { getAttribute: () => 'fa.makarem' } : null) } });
+        assert.equal(pickedMode, 'fa.makarem');
     } finally { globalThis.document = prevDoc; }
 });
 

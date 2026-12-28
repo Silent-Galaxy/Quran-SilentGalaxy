@@ -122,20 +122,20 @@ export class SettingsController {
         if (switchedQari) {
             this.state.setPreference('qari', STORAGE_KEYS.QARI, DEFAULT_PREFERENCES.qari);
             this.playerView.setQariLabel?.(DEFAULT_PREFERENCES.qari);
-            const qShort = AVAILABLE_QARIS.find((q) => q.id === DEFAULT_PREFERENCES.qari)?.short || DEFAULT_PREFERENCES.qari;
-            showToast(this.lang.t('audioSwitchedAuto', { mode: this.lang.t(modeKey), qari: qShort }), 'info', 3000);
         }
         this.settingsView.syncAudioMode?.(this.state.get());
         this.refreshStatus();
-        if (switchedQari) {
-            try {
+        try {
+            if (switchedQari) {
+                const qShort = AVAILABLE_QARIS.find((q) => q.id === DEFAULT_PREFERENCES.qari)?.short || DEFAULT_PREFERENCES.qari;
+                showToast(this.lang.t('audioSwitchedAuto', { mode: this.lang.t(modeKey), qari: qShort }), 'info', 3000);
                 await this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex, { preserveBookmark: true });
                 await this.playerController?.applyAudioSettingsChange?.(wasPlaying);
-            } catch { /* حفظ وضعیت انتخاب‌شده در صورت خطای شبکه */ }
-        } else {
-            this.playerController?.onAudioModeUpdated?.();
-            showToast(this.lang.t(modeKey), 'info', 2000);
-        }
+            } else {
+                this.playerController?.onAudioModeUpdated?.();
+                showToast(this.lang.t(modeKey), 'info', 2000);
+            }
+        } catch { /* حفظ وضعیت انتخاب‌شده در صورت خطای شبکه */ }
     }
 
     cycleAudioMode() {
