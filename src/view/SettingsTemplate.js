@@ -32,6 +32,12 @@ export function buildSettingsShellHtml(t, opts) {
         { id: 'hidden', key: 'marksModeHidden' }
     ].map((m) => `<button class="marks-mode-btn" type="button" data-marks-mode="${m.id}">${t(m.key)}</button>`).join('');
 
+    const guideModels = [
+        { id: 'sidebars', key: 'marksGuideSidebars' },
+        { id: 'banner', key: 'marksGuideBanner' },
+        { id: 'off', key: 'marksGuideOff' }
+    ].map((g) => `<button class="marks-mode-btn" type="button" data-marks-guide="${g.id}">${t(g.key)}</button>`).join('');
+
     const markColors = [
         { id: 'waqf', key: 'colorWaqf' },
         { id: 'lazim', key: 'colorLazim' },
@@ -144,10 +150,6 @@ export function buildSettingsShellHtml(t, opts) {
                         <span class="setting-label">${t('marksGlowLabel')}</span>
                         <label class="m3-switch"><input type="checkbox" id="marks-glow-toggle"><span class="m3-slider"></span></label>
                     </div>
-                    <div class="setting-row">
-                        <span class="setting-label">${t('marksLegendLabel')}</span>
-                        <label class="m3-switch"><input type="checkbox" id="marks-legend-toggle"><span class="m3-slider"></span></label>
-                    </div>
                     <div id="marks-colors-wrap">
                         <div class="marks-colors-head">
                             <span class="setting-label">${t('marksColorsLabel')}</span>
@@ -156,7 +158,8 @@ export function buildSettingsShellHtml(t, opts) {
                         <div class="marks-color-grid">${markColors}</div>
                     </div>
                 </div>
-                <div class="setting-row"><span class="setting-label">${t('marksSidebarsLabel')}</span><label class="m3-switch"><input type="checkbox" id="marks-sidebars-toggle"><span class="m3-slider"></span></label></div>
+                <label class="setting-label" style="margin-top:8px;">${t('marksGuideLabel')}</label>
+                <div class="marks-guide-group" role="radiogroup">${guideModels}</div>
             </div>
         </div>
 

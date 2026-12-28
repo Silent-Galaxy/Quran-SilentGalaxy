@@ -48,6 +48,7 @@ export class StatusBarView {
             { act: 'open-reading', icon: 'fa-microphone', text: qariShort, cls: '', tip: this.lang.t('qariSection') },
             { act: 'toggle-trans', icon: 'fa-language', text: transLabel, cls: state.showTranslation ? '' : 'is-muted', tip: this.lang.t('showTransLabel') },
             { act: 'cycle-marks', icon: 'fa-sparkles', text: marksLabel, cls: state.marksMode === 'hidden' ? 'is-muted' : '', tip: this.lang.t('marksModeLabel') },
+            { act: 'toggle-sidebars', icon: 'fa-table-columns', text: this.lang.t(state.showMarksSidebars ? 'statusRailsOn' : 'statusRailsOff'), cls: state.showMarksSidebars ? 'is-accent' : '', tip: this.lang.t('btnMarksSidebars') },
             { act: 'open-reading', icon: 'fa-bookmark', text: resumeLabel, cls: resumeActive ? '' : 'is-muted', tip: this.lang.t('trackingSection') }
         ];
 

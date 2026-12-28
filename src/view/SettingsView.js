@@ -107,7 +107,6 @@ export class SettingsView {
             'trans-toggle': state.showTranslation, 'bismillah-toggle': state.playBismillahOnStart,
             'resume-on-start-toggle': state.resumeOnStart, 'track-reading-toggle': state.trackLastRead,
             'auto-scroll-toggle': state.autoScroll, 'marks-glow-toggle': state.marksGlow,
-            'marks-legend-toggle': state.showMarksLegend, 'marks-sidebars-toggle': state.showMarksSidebars,
             'top-scroll-toggle': state.showTopScrollBar, 'tooltips-toggle': state.showTooltips
         };
         Object.entries(vals).forEach(([id, v]) => { const el = byId(id); if (el) el.value = String(v); });
@@ -120,6 +119,7 @@ export class SettingsView {
         this.applyQuranMarks(state);
         this.applyUiControls(state);
         this.syncAudioMode(state);
+        this.syncMarksGuideModel(state);
     }
 
     syncAutoScroll(enabled) { if (byId('auto-scroll-toggle')) byId('auto-scroll-toggle').checked = Boolean(enabled); }
@@ -179,6 +179,15 @@ export class SettingsView {
         if (byId('marks-scale-val')) byId('marks-scale-val').textContent = this.lang.formatPercent(s.marksScale || 1.1);
         byId('marks-custom-body')?.classList.toggle('is-disabled', mode === 'hidden');
         byId('marks-colors-wrap')?.classList.toggle('is-disabled', mode !== 'vivid' && mode !== 'classic');
+    }
+
+    syncMarksGuideModel(s) {
+        const active = s.showMarksSidebars ? 'sidebars' : (s.showMarksLegend ? 'banner' : 'off');
+        document.querySelectorAll('#settings-modal-body [data-marks-guide]').forEach((b) => {
+            const on = b.dataset.marksGuide === active;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
     }
 
     applyUiControls(s) {

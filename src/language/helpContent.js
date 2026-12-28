@@ -6,6 +6,7 @@ export const HELP_CONTENT = {
         tabDefaults: 'تنظیمات و پیش‌فرض‌ها',
         openRailsBtn: 'نمایش / مخفی ستون‌های علائم',
         closeBtn: 'بستن',
+        railHints: { legendLazim: 'توقف حتمی', legendMamnoo: 'توقف نکنید', legendQif: 'توقف بهتر', legendWasl: 'ادامه بهتر', legendJaiz: 'توقف یا وصل', legendMuanaqah: 'در یکی بایست', legendSaktah: 'مکث بی‌نفس', legendSilah: 'کشش کوتاه', legendSajdah: 'موضع سجده', legendHizb: 'شروع بخش', legendAyah: 'شماره آیه' },
         cards: [
             {
                 icon: 'fa-compass',
@@ -55,6 +56,7 @@ export const HELP_CONTENT = {
         tabDefaults: 'Settings & Defaults',
         openRailsBtn: 'Toggle Side Marks Panels',
         closeBtn: 'Close',
+        railHints: { legendLazim: 'Must stop', legendMamnoo: 'Do not stop', legendQif: 'Stop pref.', legendWasl: 'Join pref.', legendJaiz: 'Optional', legendMuanaqah: 'One only', legendSaktah: 'Brief pause', legendSilah: 'Short hold', legendSajdah: 'Prostration', legendHizb: 'Section mark', legendAyah: 'Ayah number' },
         cards: [
             {
                 icon: 'fa-compass',
@@ -104,6 +106,7 @@ export const HELP_CONTENT = {
         tabDefaults: 'الإعدادات والافتراضيات',
         openRailsBtn: 'إظهار / إخفاء الأعمدة الجانبية',
         closeBtn: 'إغلاق',
+        railHints: { legendLazim: 'وقف حتمي', legendMamnoo: 'لا تقف', legendQif: 'الوقف أولى', legendWasl: 'الوصل أولى', legendJaiz: 'جائز الوجهين', legendMuanaqah: 'قف بأحدهما', legendSaktah: 'وقفة لطيفة', legendSilah: 'إشباع يسير', legendSajdah: 'موضع سجدة', legendHizb: 'بداية قسم', legendAyah: 'نهاية آية' },
         cards: [
             {
                 icon: 'fa-compass',

@@ -5,6 +5,7 @@ import { HELP_CONTENT } from '../src/language/helpContent.js';
 import { LanguageManager } from '../src/language/LanguageManager.js';
 import { StorageModel } from '../src/model/StorageModel.js';
 import { AppStateModel } from '../src/model/AppStateModel.js';
+import { StatusBarView } from '../src/view/StatusBarView.js';
 import { HelpView } from '../src/view/HelpView.js';
 import { MarksRailView } from '../src/view/MarksRailView.js';
 import { SettingsController } from '../src/controller/SettingsController.js';
@@ -88,22 +89,31 @@ test('MarksRailView and SettingsController toggle, hide individual rails, and re
         assert.equal(els.get('marks-sidebars').hidden, false);
         assert.ok(els.get('marks-sidebars').innerHTML.includes('marks-rail-stops'));
         assert.ok(els.get('marks-sidebars').innerHTML.includes('marks-rail-recite'));
+        assert.equal(stateModel.get().showMarksLegend, false);
         assert.equal(els.get('marks-sidebars-btn').classList.contains('active'), true);
-        assert.equal(els.get('marks-sidebars-toggle').checked, true);
+        assert.ok(els.get('marks-sidebars').innerHTML.includes('توقف حتمی'));
 
         assert.equal(railView.hideRail('recite'), true);
         assert.equal(els.get('marks-rail-recite').hidden, true);
+        assert.equal(railView.foldRail('stops'), true);
+        assert.equal(els.get('marks-rail-stops').classList.contains('is-folded'), true);
+        assert.equal(railView.foldRail('stops'), false);
+        assert.equal(els.get('marks-rail-stops').classList.contains('is-folded'), false);
         assert.equal(els.get('marks-sidebars').classList.contains('single-rail'), true);
 
         assert.equal(railView.hideRail('stops'), false);
-        setCtrl.setMarksSidebars(false);
+        setCtrl.setMarksGuideModel('banner');
         assert.equal(stateModel.get().showMarksSidebars, false);
+        assert.equal(stateModel.get().showMarksLegend, true);
+        setCtrl.setMarksGuideModel('off');
+        assert.equal(stateModel.get().showMarksLegend, false);
         assert.equal(body.classList.contains('show-marks-rails'), false);
         assert.equal(els.get('marks-sidebars').hidden, true);
 
         setCtrl.setMarksSidebars(true);
         await setCtrl.resetFactory({ stop: noop, init: noop, audio: { clearSource: noop }, applyAudioSettingsChange: async () => {} });
         assert.equal(stateModel.get().showMarksSidebars, false);
+        assert.equal(stateModel.get().showMarksLegend, true);
     });
 });
 
@@ -137,5 +147,34 @@ test('AppController handles help modal tabs/close and side-rail close actions', 
         railsWrap.dispatch('click', { target: { closest: () => ({ dataset: { closeRail: 'stops' } }) } });
         railsWrap.dispatch('click', { target: { closest: () => ({ dataset: { closeRail: 'recite' } }) } });
         assert.equal(disabled, true);
+    });
+});
+
+test('StatusBarView renders guide panels toggle chip and AppController handles fold & status clicks', () => {
+    withMockDom((els) => {
+        const lang = new LanguageManager('fa');
+        const sb = new StatusBarView(lang);
+        sb.render({ qari: 'ar.alafasy', selectedTranslations: ['fa.ansarian'], showTranslation: true, marksMode: 'vivid', showMarksSidebars: false });
+        assert.ok(els.get('active-status-bar').innerHTML.includes('toggle-sidebars'));
+        sb.render({ qari: 'ar.alafasy', selectedTranslations: ['fa.ansarian'], showTranslation: true, marksMode: 'vivid', showMarksSidebars: true });
+        assert.ok(els.get('active-status-bar').innerHTML.includes('ستون راهنما: روشن'));
+
+        const rv = new MarksRailView(lang);
+        let toggled = 0;
+        let guidePicked = '';
+        const app = new AppController({
+            stateModel: { get: () => ({}) }, lang,
+            surahController: { surahView: { initScrollTracker: () => {} } }, playerController: {},
+            settingsController: { toggleMarksSidebars: () => { toggled += 1; }, setMarksSidebars: () => {}, setMarksGuideModel: (m) => { guidePicked = m; } },
+            drawerView: {}, statsView: {}, helpView: new HelpView(lang), marksRailView: rv
+        });
+        app.bindGlobalEvents();
+        rv.render(true);
+        els.get('active-status-bar').dispatch('click', { target: { closest: () => ({ dataset: { statusAction: 'toggle-sidebars' } }) } });
+        assert.equal(toggled, 1);
+        els.get('marks-sidebars').dispatch('click', { target: { closest: (s) => (s.includes('[data-fold-rail]') ? { dataset: { foldRail: 'stops' } } : null) } });
+        assert.equal(els.get('marks-rail-stops').classList.contains('is-folded'), true);
+        els.get('settings-modal-body').dispatch('click', { target: { closest: (s) => (s.includes('[data-marks-guide]') ? { dataset: { marksGuide: 'sidebars' } } : null) } });
+        assert.equal(guidePicked, 'sidebars');
     });
 });
