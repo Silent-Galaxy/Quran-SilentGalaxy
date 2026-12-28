@@ -73,6 +73,8 @@ header {
     box-shadow: 0 0 8px var(--primary);
     transition: width 0.1s linear;
 }
+body.hide-top-scroll .header-scroll-pill,
+body.hide-top-scroll .reading-progress-track { display: none; }
 
 .header-actions {
     display: flex;
@@ -80,28 +82,14 @@ header {
 }
 
 .icon-btn {
-    background: none;
-    border: none;
-    outline: none;
+    background: none; border: none; outline: none;
     color: var(--on-surface-variant);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-    transition: 0.2s;
+    width: 40px; height: 40px; border-radius: 50%;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; transition: 0.2s;
 }
-.icon-btn:hover {
-    background: var(--surface-variant);
-    color: var(--primary);
-}
-.icon-btn.active {
-    color: var(--primary);
-    background: var(--active-ayah-bg);
-}
+.icon-btn:hover { background: var(--surface-variant); color: var(--primary); }
+.icon-btn.active { color: var(--primary); background: var(--active-ayah-bg); }
 
 main {
     flex: 1;
@@ -121,46 +109,22 @@ main {
 }
 
 .quick-nav-btn {
-    background: var(--surface-variant);
-    color: var(--on-surface);
+    background: var(--surface-variant); color: var(--on-surface);
     border: 1px solid var(--outline-variant);
-    padding: 8px 14px;
-    border-radius: 24px;
-    font-size: 0.82rem;
-    font-family: var(--font-fa);
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s ease;
+    padding: 8px 14px; border-radius: 24px; font-size: 0.82rem;
+    font-family: var(--font-fa); font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; transition: all 0.2s ease;
 }
-.quick-nav-btn:hover:not(:disabled) {
-    background: var(--primary);
-    color: var(--on-primary);
-    border-color: var(--primary);
-    box-shadow: var(--elevation-1);
-}
+.quick-nav-btn:hover:not(:disabled) { background: var(--primary); color: var(--on-primary); border-color: var(--primary); box-shadow: var(--elevation-1); }
 .quick-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .last-read-chip {
-    background: var(--primary-container);
-    color: var(--on-primary-container);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: 0.2s;
+    background: var(--primary-container); color: var(--on-primary-container);
+    padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    border: 1px solid transparent; transition: 0.2s;
 }
-.last-read-chip:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-1);
-}
+.last-read-chip:hover { transform: translateY(-1px); box-shadow: var(--elevation-1); }
 
 .surah-banner {
     background: #1b231c;
@@ -196,4 +160,17 @@ body:not([data-theme]) .surah-banner,
     padding: 3px 10px;
     border-radius: 16px;
     backdrop-filter: blur(4px);
+}
+
+@media (max-width: 600px) {
+    header { padding: 8px 10px 11px; gap: 6px; }
+    header .icon-btn { width: 34px; height: 34px; font-size: 0.96rem; }
+    .header-title { font-size: 0.94rem; gap: 4px; }
+    .header-actions { gap: 2px; }
+    .header-scroll-pill { padding: 2px 4px; gap: 1px; }
+    .scroll-pill-btn { width: 25px; height: 25px; font-size: 0.74rem; }
+    .scroll-pct-btn { min-width: 32px; padding: 2px 5px; font-size: 0.69rem; }
+    main { padding: 12px 10px 160px; }
+    .surah-banner { padding: 16px 12px; margin-bottom: 14px; }
+    .surah-banner h2 { font-size: 1.7rem; }
 }

@@ -152,5 +152,7 @@ export const DEFAULT_PREFERENCES = {
     marksScale: 1.1,
     marksGlow: true,
     showMarksLegend: true,
-    markColors: { ...DEFAULT_MARK_COLORS }
+    markColors: { ...DEFAULT_MARK_COLORS },
+    showTopScrollBar: true,
+    showTooltips: true
 };

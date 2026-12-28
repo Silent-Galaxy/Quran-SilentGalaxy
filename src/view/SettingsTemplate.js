@@ -179,6 +179,11 @@ export function buildSettingsShellHtml(t, opts) {
                 <label class="setting-label" for="ui-lang-select">${t('uiLangLabel')}</label>
                 <select id="ui-lang-select" class="m3-select">${localeOptions}</select>
             </div>
+            <div class="setting-section">
+                <div class="setting-section-title"><i class="fa-solid fa-sliders"></i> <span>${t('interfaceSection')}</span></div>
+                <div class="setting-row"><span class="setting-label">${t('topScrollBarLabel')}</span><label class="m3-switch"><input type="checkbox" id="top-scroll-toggle"><span class="m3-slider"></span></label></div>
+                <div class="setting-row"><span class="setting-label">${t('tooltipsLabel')}</span><label class="m3-switch"><input type="checkbox" id="tooltips-toggle"><span class="m3-slider"></span></label></div>
+            </div>
         </div>
 
         <div class="modal-footer-actions">

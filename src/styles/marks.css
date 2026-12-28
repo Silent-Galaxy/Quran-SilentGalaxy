@@ -132,3 +132,11 @@ body[data-marks-mode="hidden"] .quran-mark:not(.mark-ayah) { display: none; }
     border-radius: 50%;
 }
 .marks-colors-head { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 8px; }
+
+@media (max-width: 600px) {
+    .marks-legend-bar { padding: 7px 10px; margin-bottom: 12px; }
+    .legend-chips-wrap { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .legend-chip { flex-shrink: 0; font-size: 0.72rem; }
+    .marks-mode-group { grid-template-columns: repeat(2, 1fr); }
+    .marks-color-grid { grid-template-columns: 1fr; }
+}

@@ -175,5 +175,9 @@ test('TajweedParserModel & SettingsController handle granular marks, legend and 
         assert.ok(bar.innerHTML.includes('legend-chip'));
         sv.renderMarksLegend(true, 'hidden');
         assert.equal(bar.style.display, 'none');
+        setC.setTopScrollBar(false);
+        assert.equal(state.get().showTopScrollBar, false);
+        setC.setTooltips(false);
+        assert.equal(state.get().showTooltips, false);
     } finally { globalThis.document = prevDoc; }
 });

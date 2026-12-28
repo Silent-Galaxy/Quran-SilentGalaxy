@@ -22,6 +22,8 @@ export const STORAGE_KEYS = {
     MARKS_GLOW: 'marks-glow',
     MARKS_LEGEND: 'marks-legend',
     MARK_COLORS: 'mark-colors',
+    TOP_SCROLL_BAR: 'show-top-scroll',
+    SHOW_TOOLTIPS: 'show-tooltips',
     READ_COUNT: 'read-ayahs-count',
     NETWORK_BYTES: 'used-network-bytes',
     BOOKMARK: 'last-bookmark'

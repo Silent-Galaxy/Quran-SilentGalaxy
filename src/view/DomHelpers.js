@@ -105,7 +105,7 @@ export function initTooltips() {
     };
 
     const schedule = (el, delay = 140) => {
-        if (!el || el.disabled) return;
+        if (!el || el.disabled || document.body.dataset?.tooltipsDisabled === '1') return;
         clearTimeout(timer);
         targetEl = el;
         timer = setTimeout(() => { if (targetEl === el) place(el); }, delay);

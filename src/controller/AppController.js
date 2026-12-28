@@ -137,7 +137,8 @@ export class AppController {
             'qari-select': (t) => this.settingsCtrl.setQari(t.value), 'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
             'resume-on-start-toggle': (t) => this.settingsCtrl.setResumeOnStart(t.checked), 'track-reading-toggle': (t) => this.settingsCtrl.setTrackLastRead(t.checked),
             'auto-scroll-toggle': (t) => this.settingsCtrl.setAutoScroll(t.checked), 'marks-glow-toggle': (t) => this.settingsCtrl.setMarksGlow(t.checked),
-            'marks-legend-toggle': (t) => this.settingsCtrl.setMarksLegend(t.checked)
+            'marks-legend-toggle': (t) => this.settingsCtrl.setMarksLegend(t.checked),
+            'top-scroll-toggle': (t) => this.settingsCtrl.setTopScrollBar(t.checked), 'tooltips-toggle': (t) => this.settingsCtrl.setTooltips(t.checked)
         };
         const onInput = {
             'ar-size-slider': (t) => this.settingsCtrl.setFontSize('ar', t.value), 'trans-size-slider': (t) => this.settingsCtrl.setFontSize('trans', t.value),

@@ -187,6 +187,8 @@
 }
 
 @media (max-width: 600px) {
+    .modal-body, .drawer-body { width: 95%; padding: 16px 14px; max-height: 90vh; border-radius: 20px; }
+    .setting-section { padding: 12px; }
     .ayah-card { padding: 14px; }
     .quick-nav-btn { padding: 6px 10px; font-size: 0.76rem; }
 }

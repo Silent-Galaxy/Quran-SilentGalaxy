@@ -127,7 +127,8 @@ export class SettingsView {
             'trans-toggle': state.showTranslation, 'bismillah-toggle': state.playBismillahOnStart,
             'resume-on-start-toggle': state.resumeOnStart, 'track-reading-toggle': state.trackLastRead,
             'auto-scroll-toggle': state.autoScroll, 'marks-glow-toggle': state.marksGlow,
-            'marks-legend-toggle': state.showMarksLegend
+            'marks-legend-toggle': state.showMarksLegend,
+            'top-scroll-toggle': state.showTopScrollBar, 'tooltips-toggle': state.showTooltips
         };
         Object.entries(vals).forEach(([id, v]) => { const el = byId(id); if (el) el.value = String(v); });
         Object.entries(checks).forEach(([id, v]) => { const el = byId(id); if (el) el.checked = Boolean(v); });
@@ -137,6 +138,7 @@ export class SettingsView {
         this.applyTypography(state);
         this.applyBrightness(state.brightness);
         this.applyQuranMarks(state);
+        this.applyUiControls(state);
     }
 
     syncAutoScroll(enabled) {
@@ -180,5 +182,11 @@ export class SettingsView {
         if (byId('marks-scale-val')) byId('marks-scale-val').textContent = this.lang.formatPercent(s.marksScale || 1.1);
         byId('marks-custom-body')?.classList.toggle('is-disabled', mode === 'hidden');
         byId('marks-colors-wrap')?.classList.toggle('is-disabled', mode !== 'vivid' && mode !== 'classic');
+    }
+
+    applyUiControls(s) {
+        document.body.classList?.toggle('hide-top-scroll', !s.showTopScrollBar);
+        document.body.setAttribute('data-tooltips-disabled', s.showTooltips ? '0' : '1');
+        if (!s.showTooltips) byId('m3-tooltip')?.classList?.remove('show');
     }
 }

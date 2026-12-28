@@ -45,6 +45,8 @@ export class AppStateModel {
             marksGlow: this.storage.getBoolean(STORAGE_KEYS.MARKS_GLOW, d.marksGlow),
             showMarksLegend: this.storage.getBoolean(STORAGE_KEYS.MARKS_LEGEND, d.showMarksLegend),
             markColors: { ...DEFAULT_MARK_COLORS, ...this.storage.getJson(STORAGE_KEYS.MARK_COLORS, d.markColors) },
+            showTopScrollBar: this.storage.getBoolean(STORAGE_KEYS.TOP_SCROLL_BAR, d.showTopScrollBar),
+            showTooltips: this.storage.getBoolean(STORAGE_KEYS.SHOW_TOOLTIPS, d.showTooltips),
             totalAyahsRead: this.storage.getNumber(STORAGE_KEYS.READ_COUNT, 0),
             downloadedBytes: this.storage.getNumber(STORAGE_KEYS.NETWORK_BYTES, 0),
             appUsageSeconds: 0,
@@ -122,5 +124,7 @@ export class AppStateModel {
         this.setPreference('marksGlow', STORAGE_KEYS.MARKS_GLOW, d.marksGlow);
         this.setPreference('showMarksLegend', STORAGE_KEYS.MARKS_LEGEND, d.showMarksLegend);
         this.setPreference('markColors', STORAGE_KEYS.MARK_COLORS, { ...DEFAULT_MARK_COLORS }, true);
+        this.setPreference('showTopScrollBar', STORAGE_KEYS.TOP_SCROLL_BAR, d.showTopScrollBar);
+        this.setPreference('showTooltips', STORAGE_KEYS.SHOW_TOOLTIPS, d.showTooltips);
     }
 }

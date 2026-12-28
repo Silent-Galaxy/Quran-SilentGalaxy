@@ -143,26 +143,12 @@ export class SettingsController {
         this.settingsView.applyQuranMarks(this.state.get());
     }
 
-    setArabicFont(fontFamily) {
-        this.state.setPreference('arabicFont', STORAGE_KEYS.AR_FONT, fontFamily);
-        this.settingsView.applyTypography(this.state.get());
-    }
-
-    setTransFont(fontFamily) {
-        this.state.setPreference('transFont', STORAGE_KEYS.TRANS_FONT, fontFamily);
-        this.settingsView.applyTypography(this.state.get());
-    }
-
+    setArabicFont(f) { this.state.setPreference('arabicFont', STORAGE_KEYS.AR_FONT, f); this.settingsView.applyTypography(this.state.get()); }
+    setTransFont(f) { this.state.setPreference('transFont', STORAGE_KEYS.TRANS_FONT, f); this.settingsView.applyTypography(this.state.get()); }
     setFontSize(type, size) {
-        const num = Number(size);
-        if (type === 'ar') {
-            this.state.setPreference('arabicSize', STORAGE_KEYS.AR_SIZE, num);
-        } else {
-            this.state.setPreference('transSize', STORAGE_KEYS.TRANS_SIZE, num);
-        }
+        this.state.setPreference(type === 'ar' ? 'arabicSize' : 'transSize', type === 'ar' ? STORAGE_KEYS.AR_SIZE : STORAGE_KEYS.TRANS_SIZE, Number(size));
         this.settingsView.applyTypography(this.state.get());
     }
-
     setQari(qariId) {
         const st = this.state.get();
         this.audio?.stopBismillah();
@@ -170,16 +156,15 @@ export class SettingsController {
         this.playerView.setQariLabel(qariId);
         this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex);
     }
-
-    setBrightness(val) {
-        const num = Number(val);
-        this.state.setPreference('brightness', STORAGE_KEYS.BRIGHTNESS, num);
-        this.settingsView.applyBrightness(num);
+    setBrightness(val) { const n = Number(val); this.state.setPreference('brightness', STORAGE_KEYS.BRIGHTNESS, n); this.settingsView.applyBrightness(n); }
+    setTheme(t) { this.state.setPreference('theme', STORAGE_KEYS.THEME, t); this.settingsView.applyTheme(t); }
+    setTopScrollBar(enabled) {
+        this.state.setPreference('showTopScrollBar', STORAGE_KEYS.TOP_SCROLL_BAR, Boolean(enabled));
+        this.settingsView.applyUiControls(this.state.get());
     }
-
-    setTheme(themeName) {
-        this.state.setPreference('theme', STORAGE_KEYS.THEME, themeName);
-        this.settingsView.applyTheme(themeName);
+    setTooltips(enabled) {
+        this.state.setPreference('showTooltips', STORAGE_KEYS.SHOW_TOOLTIPS, Boolean(enabled));
+        this.settingsView.applyUiControls(this.state.get());
     }
 
     resetFactory(playerController) {
