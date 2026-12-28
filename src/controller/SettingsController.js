@@ -157,6 +157,9 @@ export class SettingsController {
         this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex);
     }
     setBrightness(val) { const n = Number(val); this.state.setPreference('brightness', STORAGE_KEYS.BRIGHTNESS, n); this.settingsView.applyBrightness(n); }
+    setSpokenTranslation(transId) {
+        this.state.setPreference('spokenTranslation', STORAGE_KEYS.SPOKEN_TRANS, transId || 'none');
+    }
     setTheme(t) { this.state.setPreference('theme', STORAGE_KEYS.THEME, t); this.settingsView.applyTheme(t); }
     setTopScrollBar(enabled) {
         this.state.setPreference('showTopScrollBar', STORAGE_KEYS.TOP_SCROLL_BAR, Boolean(enabled));

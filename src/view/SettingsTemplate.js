@@ -1,6 +1,6 @@
 export function buildSettingsShellHtml(t, opts) {
     const {
-        localeOptions, arFontOpts, trFontOpts, qariOpts, swatchesHtml,
+        localeOptions, arFontOpts, trFontOpts, qariOpts, spokenTransOpts, swatchesHtml,
         activeTab = 'reading', transQuery = '', transLangFilter = 'all',
         previewArabicHtml, previewTextDir = 'rtl'
     } = opts;
@@ -83,26 +83,16 @@ export function buildSettingsShellHtml(t, opts) {
             <div class="setting-section">
                 <div class="setting-section-title"><i class="fa-solid fa-microphone"></i> <span>${t('qariSection')}</span></div>
                 <select id="qari-select" class="m3-select">${qariOpts}</select>
-                <div class="setting-row" style="margin-top: 8px;">
-                    <span class="setting-label">${t('playBismillahLabel')}</span>
-                    <label class="m3-switch"><input type="checkbox" id="bismillah-toggle"><span class="m3-slider"></span></label>
-                </div>
+                <label class="setting-label" for="spoken-trans-select" style="margin-top: 10px;">${t('spokenTransLabel')}</label>
+                <select id="spoken-trans-select" class="m3-select">${spokenTransOpts}</select>
+                <div class="setting-row" style="margin-top: 8px;"><span class="setting-label">${t('playBismillahLabel')}</span><label class="m3-switch"><input type="checkbox" id="bismillah-toggle"><span class="m3-slider"></span></label></div>
             </div>
 
             <div class="setting-section">
                 <div class="setting-section-title"><i class="fa-solid fa-bookmark"></i> <span>${t('trackingSection')}</span></div>
-                <div class="setting-row">
-                    <span class="setting-label">${t('resumeOnStartLabel')}</span>
-                    <label class="m3-switch"><input type="checkbox" id="resume-on-start-toggle"><span class="m3-slider"></span></label>
-                </div>
-                <div class="setting-row">
-                    <span class="setting-label">${t('trackReadingLabel')}</span>
-                    <label class="m3-switch"><input type="checkbox" id="track-reading-toggle"><span class="m3-slider"></span></label>
-                </div>
-                <div class="setting-row">
-                    <span class="setting-label">${t('autoScrollLabel')}</span>
-                    <label class="m3-switch"><input type="checkbox" id="auto-scroll-toggle"><span class="m3-slider"></span></label>
-                </div>
+                <div class="setting-row"><span class="setting-label">${t('resumeOnStartLabel')}</span><label class="m3-switch"><input type="checkbox" id="resume-on-start-toggle"><span class="m3-slider"></span></label></div>
+                <div class="setting-row"><span class="setting-label">${t('trackReadingLabel')}</span><label class="m3-switch"><input type="checkbox" id="track-reading-toggle"><span class="m3-slider"></span></label></div>
+                <div class="setting-row"><span class="setting-label">${t('autoScrollLabel')}</span><label class="m3-switch"><input type="checkbox" id="auto-scroll-toggle"><span class="m3-slider"></span></label></div>
             </div>
         </div>
 

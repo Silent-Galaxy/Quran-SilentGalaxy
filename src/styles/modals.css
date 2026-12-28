@@ -6,6 +6,7 @@
     z-index: 200;
     visibility: hidden;
     opacity: 0;
+    pointer-events: none;
     transition: all 0.25s ease;
     display: flex;
     justify-content: center;
@@ -25,7 +26,7 @@
     border: 1px solid var(--outline-variant);
 }
 
-.active-popup { visibility: visible; opacity: 1; }
+.active-popup { visibility: visible; opacity: 1; pointer-events: auto; }
 
 .modal-title {
     margin-bottom: 14px;

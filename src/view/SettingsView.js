@@ -1,4 +1,4 @@
-import { ARABIC_FONTS, AVAILABLE_QARIS, AVAILABLE_TRANSLATIONS, DEFAULT_PREFERENCES, QARI_GROUPS, THEME_SWATCHES, TRANS_FONTS } from '../model/ConfigModel.js';
+import { ARABIC_FONTS, AVAILABLE_QARIS, AVAILABLE_TRANSLATIONS, DEFAULT_PREFERENCES, QARI_GROUPS, SPOKEN_TRANSLATIONS, THEME_SWATCHES, TRANS_FONTS } from '../model/ConfigModel.js';
 import { escapeHtml, formatArabicWithColoredSymbols, normalizeSearchText } from '../model/TajweedParserModel.js';
 import { byId } from './DomHelpers.js';
 import { buildSettingsShellHtml } from './SettingsTemplate.js';
@@ -33,6 +33,7 @@ export class SettingsView {
             arFontOpts: mapOpts(ARABIC_FONTS, 'value', 'label'),
             trFontOpts: mapOpts(TRANS_FONTS, 'value', 'label'),
             qariOpts: this.buildQariOptionsHtml(),
+            spokenTransOpts: SPOKEN_TRANSLATIONS.map((x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(this.lang.t(x.labelKey))}</option>`).join(''),
             swatchesHtml,
             activeTab: this.activeTab,
             transQuery: escapeHtml(this.transQuery),
@@ -121,7 +122,7 @@ export class SettingsView {
             'ui-lang-select': state.uiLang, 'qari-select': state.qari,
             'arabic-font-select': state.arabicFont, 'trans-font-select': state.transFont,
             'ar-size-slider': state.arabicSize, 'trans-size-slider': state.transSize,
-            'brightness-slider': state.brightness, 'marks-scale-slider': state.marksScale
+            'brightness-slider': state.brightness, 'marks-scale-slider': state.marksScale, 'spoken-trans-select': state.spokenTranslation
         };
         const checks = {
             'trans-toggle': state.showTranslation, 'bismillah-toggle': state.playBismillahOnStart,

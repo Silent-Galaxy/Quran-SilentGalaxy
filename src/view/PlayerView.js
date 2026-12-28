@@ -1,4 +1,4 @@
-import { AVAILABLE_QARIS } from '../model/ConfigModel.js';
+import { AVAILABLE_QARIS, SPOKEN_TRANSLATIONS } from '../model/ConfigModel.js';
 import { byId } from './DomHelpers.js';
 
 export class PlayerView {
@@ -36,6 +36,13 @@ export class PlayerView {
         if (!label) return;
         const found = AVAILABLE_QARIS.find((q) => q.id === qariId);
         label.textContent = found ? found.short : qariId;
+    }
+
+    setSpokenTransLabel(transId) {
+        const label = byId('current-qari-name');
+        if (!label) return;
+        const found = SPOKEN_TRANSLATIONS.find((t) => t.id === transId);
+        if (found?.playingKey) label.textContent = this.lang.t(found.playingKey);
     }
 
     setPlaybackRate(rate) {

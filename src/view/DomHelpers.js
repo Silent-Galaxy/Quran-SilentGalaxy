@@ -36,18 +36,19 @@ export function showToast(message, type = 'info', duration = 3000) {
 export function togglePopup(id, forceState = null) {
     const el = byId(id);
     if (!el) return false;
-    const isOpen = forceState === null
-        ? el.classList.toggle('active-popup')
-        : (el.classList.toggle('active-popup', forceState), forceState);
-    el.setAttribute('aria-hidden', String(!isOpen));
-    return isOpen;
+    const shouldOpen = forceState === null ? !el.classList.contains('active-popup') : Boolean(forceState);
+    if (shouldOpen) el.classList.add('active-popup');
+    else {
+        el.classList.remove('active-popup');
+        byId('m3-tooltip')?.classList?.remove('show');
+        if (typeof document !== 'undefined' && el.contains?.(document.activeElement)) document.activeElement.blur?.();
+    }
+    el.setAttribute('aria-hidden', String(!shouldOpen));
+    return shouldOpen;
 }
 
 export function closeAllPopups() {
-    document.querySelectorAll('.active-popup').forEach((el) => {
-        el.classList.remove('active-popup');
-        el.setAttribute('aria-hidden', 'true');
-    });
+    document.querySelectorAll('.active-popup').forEach((el) => togglePopup(el.id, false));
 }
 
 export function triggerFileDownload(url, fileName) {

@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { buildSpokenTranslationUrl } from '../src/model/ConfigModel.js';
+import { StorageModel } from '../src/model/StorageModel.js';
+import { AppStateModel } from '../src/model/AppStateModel.js';
+import { LanguageManager } from '../src/language/LanguageManager.js';
+import { PlayerController } from '../src/controller/PlayerController.js';
+import { AppController } from '../src/controller/AppController.js';
+import { togglePopup } from '../src/view/DomHelpers.js';
+
+function createMemStorage() {
+    const map = new Map();
+    return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)) };
+}
+
+function createPlayerHarness(overrides = {}) {
+    const stateModel = new AppStateModel(new StorageModel(createMemStorage()));
+    const played = [];
+    const labels = [];
+    const noop = () => {};
+    const stubView = {
+        highlightAyah: noop, setCurrentAyahLabel: noop, setPlayingState: noop,
+        setQariLabel: (q) => labels.push(`qari:${q}`),
+        setSpokenTransLabel: (t) => labels.push(`tr:${t}`),
+        updateProgress: noop, updateLastReadBadge: noop, updateReadCount: noop, updateNetworkBytes: noop
+    };
+    const mockAudio = {
+        isPaused: () => true, hasSource: () => false, isBismillahPlaying: () => false,
+        stopBismillah: noop, stop: noop, preload: noop,
+        playUrl: async (u) => { played.push(u); return true; }
+    };
+    stateModel.setState({
+        currentSurah: 2, currentAyahIndex: 0, playMode: 'surah',
+        qari: 'ar.alafasy', spokenTranslation: 'fa.fooladvand', playBismillahOnStart: false,
+        currentAyahsData: [
+            { numberInSurah: 1, audio: 'https://cdn/a1.mp3' },
+            { numberInSurah: 2, audio: 'https://cdn/a2.mp3' }
+        ],
+        ...overrides
+    });
+    const pc = new PlayerController({ stateModel, apiModel: {}, audioModel: mockAudio, playerView: stubView, surahView: stubView, statsView: stubView, lang: new LanguageManager('fa'), surahController: {} });
+    return { pc, played, labels, stateModel };
+}
+
+test('buildSpokenTranslationUrl builds EveryAyah URLs accurately', () => {
+    assert.equal(buildSpokenTranslationUrl('none', 2, 255), '');
+    assert.equal(buildSpokenTranslationUrl('fa.fooladvand', 2, 255), 'https://everyayah.com/data/translations/Fooladvand_Hedayatfar_40Kbps/002255.mp3');
+    assert.equal(buildSpokenTranslationUrl('fa.makarem', 12, 46), 'https://everyayah.com/data/translations/Makarem_Kabiri_16Kbps/012046.mp3');
+});
+
+test('PlayerController plays Arabic ayah then Persian spoken translation then next ayah', async () => {
+    const { pc, played, labels } = createPlayerHarness();
+    await pc.playAyahByIndex(0);
+    await pc.handleAudioEnded();
+    await pc.handleAudioEnded();
+    assert.deepEqual(played, [
+        'https://cdn/a1.mp3',
+        'https://everyayah.com/data/translations/Fooladvand_Hedayatfar_40Kbps/002001.mp3',
+        'https://cdn/a2.mp3'
+    ]);
+    assert.ok(labels.includes('tr:fa.fooladvand'));
+    assert.equal(labels.at(-1), 'qari:ar.alafasy');
+});
+
+test('PlayerController avoids duplicate translation on fa.hedayatfarfooladvand and skips on error', async () => {
+    const dup = createPlayerHarness({ qari: 'fa.hedayatfarfooladvand' });
+    await dup.pc.playAyahByIndex(0);
+    await dup.pc.handleAudioEnded();
+    assert.deepEqual(dup.played, ['https://cdn/a1.mp3', 'https://cdn/a2.mp3']);
+
+    const err = createPlayerHarness();
+    await err.pc.playAyahByIndex(0);
+    await err.pc.handleAudioEnded();
+    err.pc.handleAudioError();
+    assert.equal(err.played.at(-1), 'https://cdn/a2.mp3');
+});
+
+test('Settings modal closes cleanly via confirm button, close X button, and backdrop', () => {
+    const prevDoc = globalThis.document;
+    const els = new Map();
+    const makeEl = (id) => {
+        const cls = new Set();
+        const evs = new Map();
+        return {
+            id, classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), contains: (c) => cls.has(c) },
+            setAttribute: () => {}, contains: () => false,
+            addEventListener: (k, fn) => evs.set(k, [...(evs.get(k) || []), fn]),
+            dispatch: (k, ev) => (evs.get(k) || []).forEach((fn) => fn(ev))
+        };
+    };
+    globalThis.document = {
+        getElementById: (id) => (els.has(id) ? els.get(id) : (els.set(id, makeEl(id)), els.get(id))),
+        querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}
+    };
+    try {
+        const noop = () => {};
+        const app = new AppController({
+            stateModel: { get: () => ({}) }, lang: new LanguageManager('fa'),
+            surahController: { surahView: { initScrollTracker: noop } }, playerController: {}, settingsController: {}, drawerView: {}, statsView: {}
+        });
+        app.bindGlobalEvents();
+        const modal = els.get('settings-modal');
+        togglePopup('settings-modal', true);
+        modal.dispatch('click', { target: { id: 'settings-modal' } });
+        assert.equal(modal.classList.contains('active-popup'), false);
+        togglePopup('settings-modal', true);
+        modal.dispatch('click', { target: { closest: (s) => (s.includes('#close-settings-btn') ? {} : null) } });
+        assert.equal(modal.classList.contains('active-popup'), false);
+        togglePopup('settings-modal', true);
+        modal.dispatch('click', { target: { closest: (s) => (s.includes('#close-settings-x-btn') ? {} : null) } });
+        assert.equal(modal.classList.contains('active-popup'), false);
+    } finally { globalThis.document = prevDoc; }
+});

@@ -1,4 +1,4 @@
-import { PLAYBACK_RATES } from '../model/ConfigModel.js';
+import { buildSpokenTranslationUrl, PLAYBACK_RATES } from '../model/ConfigModel.js';
 import { STORAGE_KEYS } from '../model/StorageModel.js';
 import { downloadAudioBatch, showToast, triggerFileDownload } from '../view/DomHelpers.js';
 import { BismillahManager } from './BismillahManager.js';
@@ -14,13 +14,8 @@ export class PlayerController {
         this.lang = lang;
         this.surahController = surahController;
         this.bulkDownloadToken = 0;
-        this.bismillah = new BismillahManager({
-            state: stateModel,
-            api: apiModel,
-            audio: audioModel,
-            lang,
-            onStartAyah: () => this.playAyahByIndex(this.state.get().currentAyahIndex)
-        });
+        this.playbackPhase = 'arabic';
+        this.bismillah = new BismillahManager({ state: stateModel, api: apiModel, audio: audioModel, lang, onStartAyah: () => this.playAyahByIndex(this.state.get().currentAyahIndex) });
     }
 
     init() {
@@ -34,8 +29,12 @@ export class PlayerController {
         this.playerView.updateVolumeUI(st.volume, this.audio.isMuted());
     }
 
-    playStartupBismillah() {
-        return this.bismillah.playOnStartup();
+    playStartupBismillah() { return this.bismillah.playOnStartup(); }
+
+    getSpokenUrl(st, ayah) {
+        if (!ayah || !st.spokenTranslation || st.spokenTranslation === 'none') return '';
+        if (st.qari === 'fa.hedayatfarfooladvand') return '';
+        return buildSpokenTranslationUrl(st.spokenTranslation, st.currentSurah, ayah.numberInSurah);
     }
 
     async playAyahByIndex(index) {
@@ -48,16 +47,18 @@ export class PlayerController {
             return;
         }
         this.bismillah.markHandled();
+        this.playbackPhase = 'arabic';
         const ayah = st.currentAyahsData[index];
         this.state.setState({ currentAyahIndex: index });
         this.surahView.highlightAyah(index, st.autoScroll);
         this.playerView.setCurrentAyahLabel(ayah.numberInSurah);
+        this.playerView.setQariLabel?.(st.qari);
         this.playerView.updateProgress?.(0, 0);
         const ok = await this.audio.playUrl(ayah.audio, st.volume, st.playbackRate);
         this.playerView.setPlayingState(ok);
         if (!ok) return;
-        const nextAyah = st.currentAyahsData[index + 1];
-        if (nextAyah?.audio) this.audio.preload(nextAyah.audio);
+        const preloadUrl = this.getSpokenUrl(st, ayah) || st.currentAyahsData[index + 1]?.audio;
+        if (preloadUrl) this.audio.preload(preloadUrl);
         this.state.saveBookmark(st.currentSurah, ayah.numberInSurah);
         this.surahView.updateLastReadBadge(this.state.get().lastReadBookmark, st.surahsMeta);
         this.statsView.updateReadCount(this.state.incrementAyahsRead());
@@ -90,7 +91,9 @@ export class PlayerController {
 
     stop() {
         this.bismillah.cancel();
+        this.playbackPhase = 'arabic';
         this.audio.stop();
+        this.playerView.setQariLabel?.(this.state.get().qari);
         this.playerView.setPlayingState(false);
         this.playerView.updateProgress?.(0, 0);
     }
@@ -115,31 +118,37 @@ export class PlayerController {
     }
 
     handleAudioEnded() {
-        const mode = this.state.get().playMode;
-        if (mode === 'single') {
-            this.stop();
-        } else {
-            this.playNext();
-        }
+        const st = this.state.get();
+        const spokenUrl = this.playbackPhase === 'arabic' ? this.getSpokenUrl(st, st.currentAyahsData[st.currentAyahIndex]) : '';
+        if (spokenUrl) return this.playSpokenTranslation(st, spokenUrl);
+        this.finishCurrentAyah();
+    }
+
+    async playSpokenTranslation(st, url) {
+        this.playbackPhase = 'translation';
+        this.playerView.setSpokenTransLabel?.(st.spokenTranslation);
+        this.playerView.updateProgress?.(0, 0);
+        const nextAyah = st.currentAyahsData[st.currentAyahIndex + 1];
+        if (nextAyah?.audio) this.audio.preload?.(nextAyah.audio);
+        const ok = await this.audio.playUrl(url, st.volume, st.playbackRate);
+        if (!ok && this.playbackPhase === 'translation') this.finishCurrentAyah();
+    }
+
+    finishCurrentAyah() {
+        this.playbackPhase = 'arabic';
+        this.playerView.setQariLabel?.(this.state.get().qari);
+        this.state.get().playMode === 'single' ? this.stop() : this.playNext();
     }
 
     handleAudioError() {
+        if (this.playbackPhase === 'translation') { this.finishCurrentAyah(); return; }
         this.playerView.setPlayingState(false);
         showToast(this.lang.t('toastAudioError'), 'error');
     }
 
-    handleAudioProgress(currentTime, duration) {
-        this.playerView.updateProgress?.(currentTime, duration);
-    }
-
-    seekToRatio(ratio) {
-        this.audio.seekRatio?.(ratio);
-    }
-
-    setPlayMode(mode) {
-        this.state.setPreference('playMode', STORAGE_KEYS.PLAY_MODE, mode);
-        this.playerView.setPlayMode(mode);
-    }
+    handleAudioProgress(cur, dur) { this.playerView.updateProgress?.(cur, dur); }
+    seekToRatio(ratio) { this.audio.seekRatio?.(ratio); }
+    setPlayMode(mode) { this.state.setPreference('playMode', STORAGE_KEYS.PLAY_MODE, mode); this.playerView.setPlayMode(mode); }
 
     cyclePlaybackRate() {
         const current = this.state.get().playbackRate;
@@ -158,20 +167,9 @@ export class PlayerController {
         this.playerView.updateVolumeUI(vol, this.audio.isMuted());
     }
 
-    toggleMute() {
-        const isMuted = this.audio.toggleMute();
-        this.playerView.updateVolumeUI(this.audio.getVolume(), isMuted);
-    }
-
-    toggleAutoScroll() {
-        const next = !this.state.get().autoScroll;
-        this.state.setPreference('autoScroll', STORAGE_KEYS.AUTO_SCROLL, next);
-        this.playerView.setAutoScroll(next);
-    }
-
-    downloadAyahAudio(url, fileName) {
-        triggerFileDownload(url, fileName);
-    }
+    toggleMute() { this.playerView.updateVolumeUI(this.audio.getVolume(), this.audio.toggleMute()); }
+    toggleAutoScroll() { const n = !this.state.get().autoScroll; this.state.setPreference('autoScroll', STORAGE_KEYS.AUTO_SCROLL, n); this.playerView.setAutoScroll(n); }
+    downloadAyahAudio(url, fileName) { triggerFileDownload(url, fileName); }
 
     async downloadFullSurahAudio() {
         const st = this.state.get();

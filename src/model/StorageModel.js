@@ -24,6 +24,7 @@ export const STORAGE_KEYS = {
     MARK_COLORS: 'mark-colors',
     TOP_SCROLL_BAR: 'show-top-scroll',
     SHOW_TOOLTIPS: 'show-tooltips',
+    SPOKEN_TRANS: 'spoken-trans',
     READ_COUNT: 'read-ayahs-count',
     NETWORK_BYTES: 'used-network-bytes',
     BOOKMARK: 'last-bookmark'

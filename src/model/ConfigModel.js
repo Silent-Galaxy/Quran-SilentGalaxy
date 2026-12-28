@@ -88,6 +88,18 @@ export const THEME_SWATCHES = [
 
 export const PLAYBACK_RATES = [1, 1.25, 1.5, 0.75];
 
+export const SPOKEN_TRANSLATIONS = [
+    { id: 'none', urlBase: '', labelKey: 'spokenTransNone', playingKey: '' },
+    { id: 'fa.fooladvand', urlBase: 'https://everyayah.com/data/translations/Fooladvand_Hedayatfar_40Kbps', labelKey: 'spokenTransFooladvand', playingKey: 'spokenTransPlayingFooladvand' },
+    { id: 'fa.makarem', urlBase: 'https://everyayah.com/data/translations/Makarem_Kabiri_16Kbps', labelKey: 'spokenTransMakarem', playingKey: 'spokenTransPlayingMakarem' }
+];
+
+export function buildSpokenTranslationUrl(transId, surahNumber, ayahNumber) {
+    const found = SPOKEN_TRANSLATIONS.find((x) => x.id === transId);
+    if (!found?.urlBase) return '';
+    return `${found.urlBase}/${String(surahNumber).padStart(3, '0')}${String(ayahNumber).padStart(3, '0')}.mp3`;
+}
+
 export const MARKS_MODES = ['vivid', 'classic', 'normal', 'hidden'];
 
 export const DEFAULT_MARK_COLORS = {
@@ -154,5 +166,6 @@ export const DEFAULT_PREFERENCES = {
     showMarksLegend: true,
     markColors: { ...DEFAULT_MARK_COLORS },
     showTopScrollBar: true,
-    showTooltips: true
+    showTooltips: true,
+    spokenTranslation: 'none'
 };

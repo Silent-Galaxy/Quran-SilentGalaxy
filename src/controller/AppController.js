@@ -72,7 +72,9 @@ export class AppController {
             'scroll-ayah-btn': () => this.surahCtrl.surahView.highlightAyah(this.state.get().currentAyahIndex, true),
             'last-read-badge': async () => { await this.surahCtrl.resumeLastRead(); const s = this.state.get(); this.playerCtrl.playerView.setCurrentAyahLabel(s.currentAyahsData[s.currentAyahIndex]?.numberInSurah || 1); }
         });
-        ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => byId(id)?.addEventListener('click', (e) => { if (e.target.id === id) togglePopup(id, false); }));
+        ['surah-drawer', 'settings-modal', 'stats-modal'].forEach((id) => byId(id)?.addEventListener('click', (e) => {
+            if (e.target?.id === id || (id === 'settings-modal' && e.target?.closest?.('#close-settings-btn, #close-settings-x-btn'))) togglePopup(id, false);
+        }));
         byId('marks-legend-bar')?.addEventListener('click', (e) => { if (e.target.closest('#close-marks-legend-btn')) this.settingsCtrl.setMarksLegend(false); });
         this.surahCtrl.surahView.initScrollTracker();
         initTooltips();
@@ -134,7 +136,7 @@ export class AppController {
         const onChange = {
             'ui-lang-select': (t) => this.settingsCtrl.setUiLanguage(t.value), 'trans-toggle': (t) => this.settingsCtrl.toggleTranslationVisibility(t.checked),
             'arabic-font-select': (t) => this.settingsCtrl.setArabicFont(t.value), 'trans-font-select': (t) => this.settingsCtrl.setTransFont(t.value),
-            'qari-select': (t) => this.settingsCtrl.setQari(t.value), 'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
+            'qari-select': (t) => this.settingsCtrl.setQari(t.value), 'spoken-trans-select': (t) => this.settingsCtrl.setSpokenTranslation(t.value), 'bismillah-toggle': (t) => this.settingsCtrl.setPlayBismillah(t.checked),
             'resume-on-start-toggle': (t) => this.settingsCtrl.setResumeOnStart(t.checked), 'track-reading-toggle': (t) => this.settingsCtrl.setTrackLastRead(t.checked),
             'auto-scroll-toggle': (t) => this.settingsCtrl.setAutoScroll(t.checked), 'marks-glow-toggle': (t) => this.settingsCtrl.setMarksGlow(t.checked),
             'marks-legend-toggle': (t) => this.settingsCtrl.setMarksLegend(t.checked),
@@ -152,25 +154,27 @@ export class AppController {
     }
 
     handleSettingsClick(e) {
-        const tab = e.target.closest('[data-settings-tab]');
+        const el = e.target;
+        if (!el?.closest) return;
+        const tab = el.closest('[data-settings-tab]');
         if (tab) return this.settingsCtrl.setSettingsTab(tab.dataset.settingsTab);
-        const chip = e.target.closest('[data-trans-lang]');
+        const chip = el.closest('[data-trans-lang]');
         if (chip) return this.settingsCtrl.setTranslationLangFilter(chip.dataset.transLang);
-        const markMode = e.target.closest('[data-marks-mode]');
+        const markMode = el.closest('[data-marks-mode]');
         if (markMode) return this.settingsCtrl.setMarksMode(markMode.dataset.marksMode);
-        if (e.target.closest('#clear-trans-search')) { const el = byId('trans-search-input'); if (el) { el.value = ''; el.focus(); } return this.settingsCtrl.filterTranslations(''); }
-        if (e.target.closest('#reset-trans-default-btn')) return this.settingsCtrl.resetDefaultTranslation();
-        if (e.target.closest('#reset-mark-colors-btn')) return this.settingsCtrl.resetMarkColors();
-        const swatch = e.target.closest('.swatch[data-theme-value]');
+        if (el.closest('#clear-trans-search')) { const inp = byId('trans-search-input'); if (inp) { inp.value = ''; inp.focus(); } return this.settingsCtrl.filterTranslations(''); }
+        if (el.closest('#reset-trans-default-btn')) return this.settingsCtrl.resetDefaultTranslation();
+        if (el.closest('#reset-mark-colors-btn')) return this.settingsCtrl.resetMarkColors();
+        const swatch = el.closest('.swatch[data-theme-value]');
         if (swatch) return this.settingsCtrl.setTheme(swatch.dataset.themeValue);
-        if (e.target.closest('#reset-factory-btn')) return this.settingsCtrl.resetFactory(this.playerCtrl);
-        if (e.target.closest('#close-settings-btn, #close-settings-x-btn')) togglePopup('settings-modal', false);
+        if (el.closest('#reset-factory-btn')) return this.settingsCtrl.resetFactory(this.playerCtrl);
+        if (el.closest('#close-settings-btn, #close-settings-x-btn')) togglePopup('settings-modal', false);
     }
 
     bindStatsEvents() {
         byId('stats-modal-body')?.addEventListener('click', ({ target }) => {
-            if (target.id === 'close-stats-btn') return togglePopup('stats-modal', false);
-            if (target.id !== 'reset-stats-btn') return;
+            if (target?.closest?.('#close-stats-btn')) return togglePopup('stats-modal', false);
+            if (!target?.closest?.('#reset-stats-btn')) return;
             this.state.resetStats();
             this.statsView.updateAll(this.state.get(), this.surahCtrl.api.getCacheCount());
             showToast(this.lang.t('toastStatsReset'), 'info');

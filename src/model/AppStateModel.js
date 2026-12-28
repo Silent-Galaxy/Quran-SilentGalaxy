@@ -47,6 +47,7 @@ export class AppStateModel {
             markColors: { ...DEFAULT_MARK_COLORS, ...this.storage.getJson(STORAGE_KEYS.MARK_COLORS, d.markColors) },
             showTopScrollBar: this.storage.getBoolean(STORAGE_KEYS.TOP_SCROLL_BAR, d.showTopScrollBar),
             showTooltips: this.storage.getBoolean(STORAGE_KEYS.SHOW_TOOLTIPS, d.showTooltips),
+            spokenTranslation: this.storage.get(STORAGE_KEYS.SPOKEN_TRANS, d.spokenTranslation),
             totalAyahsRead: this.storage.getNumber(STORAGE_KEYS.READ_COUNT, 0),
             downloadedBytes: this.storage.getNumber(STORAGE_KEYS.NETWORK_BYTES, 0),
             appUsageSeconds: 0,
@@ -126,5 +127,6 @@ export class AppStateModel {
         this.setPreference('markColors', STORAGE_KEYS.MARK_COLORS, { ...DEFAULT_MARK_COLORS }, true);
         this.setPreference('showTopScrollBar', STORAGE_KEYS.TOP_SCROLL_BAR, d.showTopScrollBar);
         this.setPreference('showTooltips', STORAGE_KEYS.SHOW_TOOLTIPS, d.showTooltips);
+        this.setPreference('spokenTranslation', STORAGE_KEYS.SPOKEN_TRANS, d.spokenTranslation);
     }
 }
