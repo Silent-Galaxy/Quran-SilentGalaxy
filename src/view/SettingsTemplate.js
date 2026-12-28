@@ -40,10 +40,10 @@ export function buildSettingsShellHtml(t, opts) {
     ].map((c) => `<label class="mark-color-chip"><span>${t(c.key)}</span><input type="color" data-mark-color="${c.id}"></label>`).join('');
 
     const audioModes = [
-        { id: 'none', icon: 'fa-headphones', key: 'audioModeArabicOnly' },
-        { id: 'fa.fooladvand', icon: 'fa-arrows-rotate', key: 'audioModeFooladvand' },
-        { id: 'fa.makarem', icon: 'fa-arrows-rotate', key: 'audioModeMakarem' }
-    ].map((m) => `<button class="audio-mode-btn" type="button" data-audio-mode="${m.id}"><i class="fa-solid ${m.icon}"></i><span>${t(m.key)}</span></button>`).join('');
+        { id: 'none', step2: '', desc: 'audioDescArabicOnly' },
+        { id: 'fa.fooladvand', step2: 'audioStep2Fooladvand', desc: 'audioDescFooladvand' },
+        { id: 'fa.makarem', step2: 'audioStep2Makarem', desc: 'audioDescMakarem' }
+    ].map((m) => `<button class="audio-order-card" type="button" role="radio" aria-checked="false" data-audio-mode="${m.id}"><span class="m3-radio" aria-hidden="true"></span><span class="audio-card-body"><span class="audio-steps-row"><span class="audio-step-pill">${t('audioStep1')}</span>${m.step2 ? `<i class="fa-solid fa-arrow-left audio-step-arrow" aria-hidden="true"></i><span class="audio-step-pill">${t(m.step2)}</span>` : ''}</span><span class="audio-card-desc">${t(m.desc)}</span></span></button>`).join('');
 
     return `
         <div class="modal-header-bar">
@@ -89,9 +89,9 @@ export function buildSettingsShellHtml(t, opts) {
             <div class="setting-section">
                 <div class="setting-section-title"><i class="fa-solid fa-microphone"></i> <span>${t('qariSection')}</span></div>
                 <select id="qari-select" class="m3-select">${qariOpts}</select>
-                <label class="setting-label" style="margin-top: 10px;">${t('audioModeLabel')}</label>
-                <div class="audio-mode-group">${audioModes}</div>
-                <div class="audio-mode-summary" id="audio-mode-summary"></div>
+                <label class="setting-label" style="margin-top: 10px;">${t('audioOrderLabel')}</label>
+                <div class="audio-mode-list" role="radiogroup">${audioModes}</div>
+                <div class="audio-mode-summary" id="audio-mode-summary"><i class="fa-solid fa-circle-play" aria-hidden="true"></i><span></span></div>
                 <div class="setting-row" style="margin-top: 8px;"><span class="setting-label">${t('playBismillahLabel')}</span><label class="m3-switch"><input type="checkbox" id="bismillah-toggle"><span class="m3-slider"></span></label></div>
             </div>
 

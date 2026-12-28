@@ -127,14 +127,19 @@ export class SettingsView {
     syncAudioMode(state) {
         const isBundled = state.qari === 'fa.hedayatfarfooladvand';
         const activeMode = isBundled ? 'none' : (state.spokenTranslation || 'none');
-        document.querySelectorAll('#settings-modal-body [data-audio-mode]').forEach((b) => b.classList.toggle('active', !isBundled && b.dataset.audioMode === activeMode));
+        document.querySelectorAll('#settings-modal-body [data-audio-mode]').forEach((b) => {
+            const on = !isBundled && b.dataset.audioMode === activeMode;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-checked', String(on));
+        });
         const box = byId('audio-mode-summary');
-        if (!box) return;
+        const target = box?.querySelector?.('span') || box;
+        if (!target) return;
         const qariShort = AVAILABLE_QARIS.find((q) => q.id === state.qari)?.short || state.qari;
-        if (isBundled) box.textContent = this.lang.t('audioNowBundled');
-        else if (activeMode === 'fa.fooladvand') box.textContent = this.lang.t('audioNowSequence', { qari: qariShort, trans: this.lang.t('spokenTransPlayingFooladvand') });
-        else if (activeMode === 'fa.makarem') box.textContent = this.lang.t('audioNowSequence', { qari: qariShort, trans: this.lang.t('spokenTransPlayingMakarem') });
-        else box.textContent = this.lang.t('audioNowArabic', { qari: qariShort });
+        if (isBundled) target.textContent = this.lang.t('audioNowBundled');
+        else if (activeMode === 'fa.fooladvand') target.textContent = this.lang.t('audioNowSequence', { qari: qariShort, trans: this.lang.t('spokenTransPlayingFooladvand') });
+        else if (activeMode === 'fa.makarem') target.textContent = this.lang.t('audioNowSequence', { qari: qariShort, trans: this.lang.t('spokenTransPlayingMakarem') });
+        else target.textContent = this.lang.t('audioNowArabic', { qari: qariShort });
     }
 
     applyTheme(themeName) {
