@@ -128,8 +128,10 @@ export class SettingsController {
         this.settingsView.syncAudioMode?.(this.state.get());
         this.refreshStatus();
         if (switchedQari) {
-            await this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex, { preserveBookmark: true });
-            await this.playerController?.applyAudioSettingsChange?.(wasPlaying);
+            try {
+                await this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex, { preserveBookmark: true });
+                await this.playerController?.applyAudioSettingsChange?.(wasPlaying);
+            } catch { /* حفظ وضعیت انتخاب‌شده در صورت خطای شبکه */ }
         } else {
             this.playerController?.onAudioModeUpdated?.();
             showToast(this.lang.t(modeKey), 'info', 2000);

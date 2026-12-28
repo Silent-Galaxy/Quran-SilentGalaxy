@@ -75,6 +75,7 @@
     transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 .audio-order-card:hover:not(.active) { border-color: var(--primary); }
+.audio-order-card > * { pointer-events: none; }
 .audio-order-card.active {
     background: var(--primary-container);
     color: var(--on-primary-container);

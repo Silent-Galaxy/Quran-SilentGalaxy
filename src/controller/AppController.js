@@ -154,7 +154,7 @@ export class AppController {
         const markMode = el.closest('[data-marks-mode]');
         if (markMode) return this.settingsCtrl.setMarksMode(markMode.dataset.marksMode);
         const audioMode = el.closest('[data-audio-mode]');
-        if (audioMode) return this.settingsCtrl.setAudioMode(audioMode.dataset.audioMode);
+        if (audioMode) return this.settingsCtrl.setAudioMode(audioMode.getAttribute('data-audio-mode'));
         if (el.closest('#clear-trans-search')) { const inp = byId('trans-search-input'); if (inp) { inp.value = ''; inp.focus(); } return this.settingsCtrl.filterTranslations(''); }
         if (el.closest('#reset-trans-default-btn')) return this.settingsCtrl.resetDefaultTranslation();
         if (el.closest('#reset-mark-colors-btn')) return this.settingsCtrl.resetMarkColors();

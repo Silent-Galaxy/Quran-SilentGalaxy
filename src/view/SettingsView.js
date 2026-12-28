@@ -127,6 +127,7 @@ export class SettingsView {
     syncAudioMode(state) {
         const isBundled = state.qari === 'fa.hedayatfarfooladvand';
         const activeMode = isBundled ? 'none' : (state.spokenTranslation || 'none');
+        if (byId('qari-select')) byId('qari-select').value = state.qari;
         document.querySelectorAll('#settings-modal-body [data-audio-mode]').forEach((b) => {
             const on = !isBundled && b.dataset.audioMode === activeMode;
             b.classList.toggle('active', on);
