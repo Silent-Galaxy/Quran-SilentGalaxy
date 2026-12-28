@@ -1,0 +1,50 @@
+@startuml
+!theme vibrant
+title دیاگرام معماری کلان MVCL و بسترهای ارتباطی (Quran Pro M3)
+
+actor "کاربر نهایی" as User
+
+package "مرورگر کاربر (ES Modules Client)" {
+    package "C - Controller Layer" {
+        [AppController]
+        [SurahController]
+        [PlayerController]
+        [SettingsController]
+    }
+    package "V - View Layer" {
+        [SurahView / PlayerView]
+        [DrawerView / SettingsView / StatsView]
+    }
+    package "M - Model Layer" {
+        [AppStateModel]
+        [QuranApiModel + Cache]
+        [AudioEngineModel]
+        [TajweedParserModel]
+    }
+    package "L - Language Layer" {
+        [LanguageManager (fa / en / ar)]
+    }
+    database "LocalStorage" as Storage
+}
+
+cloud "CDNs" {
+    [Google Fonts] as Fonts
+    [FontAwesome Icons] as Icons
+}
+
+cloud "External APIs" {
+    [AlQuran Cloud REST API] as QuranAPI
+    [Islamic Network Audio CDN] as AudioCDN
+}
+
+User --> [SurahView / PlayerView] : تعامل و رویدادها
+[SurahView / PlayerView] --> [SurahController] : Event Delegation
+[SurahController] --> [QuranApiModel + Cache] : درخواست سوره
+[PlayerController] --> [AudioEngineModel] : کنترل تلاوت و سرعت
+[SettingsController] --> [LanguageManager (fa / en / ar)] : تغییر زبان و جهت
+[AppStateModel] <--> Storage : همگام‌سازی تنظیمات
+[QuranApiModel + Cache] --> QuranAPI : REST Fetch + AbortController
+[AudioEngineModel] --> AudioCDN : Stream & Preload MP3
+[SurahView / PlayerView] --> Fonts
+[SurahView / PlayerView] --> Icons
+@enduml

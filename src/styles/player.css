@@ -1,0 +1,150 @@
+/* پلیر صوتی شناور */
+.bottom-player {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--outline-variant);
+    padding: 10px 16px;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.18);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.player-top-row, .player-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    gap: 8px;
+}
+
+.player-top-row {
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--surface-variant);
+    padding-bottom: 8px;
+}
+
+.play-mode-group {
+    display: inline-flex;
+    background: var(--surface-variant);
+    border-radius: 20px;
+    padding: 3px;
+    gap: 3px;
+}
+
+.mode-btn, .rate-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 16px;
+    font-size: 0.76rem;
+    cursor: pointer;
+    color: var(--on-surface-variant);
+    font-family: var(--font-fa);
+    font-weight: 600;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mode-btn.active {
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--elevation-1);
+}
+
+.rate-btn {
+    background: var(--surface-variant);
+    border: 1px solid var(--outline-variant);
+    padding: 5px 10px;
+}
+
+.rate-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.player-audio-tools {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.volume-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-variant);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--outline-variant);
+}
+
+.volume-box input[type="range"] {
+    width: 72px;
+    height: 5px;
+    cursor: pointer;
+}
+
+#volume-percent {
+    font-size: 0.72rem;
+    min-width: 34px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+}
+
+.player-meta-info {
+    display: flex;
+    flex-direction: column;
+    max-width: 170px;
+}
+
+#current-playing-ayah {
+    font-weight: 700;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#current-qari-name {
+    font-size: 0.72rem;
+    color: var(--on-surface-variant);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.play-btn {
+    width: 48px;
+    height: 48px;
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--elevation-1);
+    font-size: 1.15rem;
+    transition: transform 0.15s ease;
+}
+
+.play-btn:active {
+    transform: scale(0.92);
+}

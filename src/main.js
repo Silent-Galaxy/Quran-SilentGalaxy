@@ -1,0 +1,78 @@
+import { LanguageManager } from './language/LanguageManager.js';
+import { AppStateModel } from './model/AppStateModel.js';
+import { AudioEngineModel } from './model/AudioEngineModel.js';
+import { QuranApiModel } from './model/QuranApiModel.js';
+import { StorageModel } from './model/StorageModel.js';
+import { DrawerView } from './view/DrawerView.js';
+import { PlayerView } from './view/PlayerView.js';
+import { SettingsView } from './view/SettingsView.js';
+import { StatsView } from './view/StatsView.js';
+import { SurahView } from './view/SurahView.js';
+import { AppController } from './controller/AppController.js';
+import { PlayerController } from './controller/PlayerController.js';
+import { SettingsController } from './controller/SettingsController.js';
+import { SurahController } from './controller/SurahController.js';
+
+function createApplication() {
+    const storageModel = new StorageModel();
+    const stateModel = new AppStateModel(storageModel);
+    const lang = new LanguageManager(stateModel.get().uiLang);
+    const apiModel = new QuranApiModel();
+
+    let playerController = null;
+    const audioModel = new AudioEngineModel(document.getElementById('audio-engine'), {
+        onEnded: () => playerController?.handleAudioEnded(),
+        onError: () => playerController?.handleAudioError()
+    });
+
+    const surahView = new SurahView(lang);
+    const playerView = new PlayerView(lang);
+    const drawerView = new DrawerView(lang);
+    const settingsView = new SettingsView(lang);
+    const statsView = new StatsView(lang);
+
+    const surahController = new SurahController({
+        stateModel,
+        apiModel,
+        surahView,
+        drawerView,
+        statsView,
+        lang
+    });
+
+    playerController = new PlayerController({
+        stateModel,
+        audioModel,
+        playerView,
+        surahView,
+        statsView,
+        lang,
+        surahController
+    });
+
+    const settingsController = new SettingsController({
+        stateModel,
+        settingsView,
+        surahView,
+        playerView,
+        drawerView,
+        statsView,
+        lang,
+        surahController
+    });
+
+    return new AppController({
+        stateModel,
+        lang,
+        surahController,
+        playerController,
+        settingsController,
+        drawerView,
+        statsView
+    });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const app = createApplication();
+    app.bootstrap();
+});

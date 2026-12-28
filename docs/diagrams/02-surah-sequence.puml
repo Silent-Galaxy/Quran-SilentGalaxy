@@ -1,0 +1,39 @@
+@startuml
+!theme crt-green
+autonumber
+title توالی بارگذاری سوره در معماری MVCL
+
+actor "کاربر" as User
+participant "View\n(SurahView / DrawerView)" as View
+participant "Controller\n(SurahController)" as Ctrl
+participant "Language\n(LanguageManager)" as Lang
+participant "Model\n(QuranApiModel + Cache)" as APIModel
+participant "Model\n(TajweedParser / State)" as State
+participant "AlQuran Cloud API" as Remote
+
+User -> View : انتخاب سوره جدید یا دکمه قبلی/بعدی
+View -> Ctrl : فراخوانی loadSurah(surahId)
+activate Ctrl
+
+Ctrl -> View : showLoader(true)
+Ctrl -> APIModel : fetchSurahPackage(surahId, trans, qari)
+activate APIModel
+
+alt داده در کش موجود است
+    APIModel --> Ctrl : بازگشت فوری از Map Cache
+else درخواست جدید از سرور
+    APIModel -> Remote : GET /surah/{id}/editions/... (with AbortSignal)
+    Remote --> APIModel : JSON Response
+    APIModel --> Ctrl : ذخیره در کش و بازگشت داده
+end
+deactivate APIModel
+
+Ctrl -> State : ذخیره داده‌ها و بوکمارک در AppStateModel
+Ctrl -> Lang : دریافت برچسب‌های زبان فعال (مکی/مدنی، آیه)
+Ctrl -> View : renderBanner() + renderAyahs(DocumentFragment)
+View -> State : رنگ‌آمیزی علائم با TajweedParserModel
+Ctrl -> View : showLoader(false)
+deactivate Ctrl
+
+View --> User : نمایش آیات، هایلایت و آماده‌سازی پلیر
+@enduml

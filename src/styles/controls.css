@@ -1,0 +1,131 @@
+/* کنترل‌های فرم، سوییچ، اسلایدر و انتخابگر تم Material 3 */
+.trans-checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.trans-check-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--outline-variant);
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+    user-select: none;
+}
+.trans-check-card:hover { border-color: var(--primary); }
+.trans-check-card input[type="checkbox"] {
+    accent-color: var(--primary);
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+.trans-check-card.checked {
+    background: var(--active-ayah-bg);
+    border-color: var(--primary);
+    font-weight: 600;
+}
+
+.m3-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+    flex-shrink: 0;
+}
+.m3-switch input { opacity: 0; width: 0; height: 0; }
+.m3-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: var(--surface);
+    border: 2px solid var(--outline);
+    border-radius: 34px;
+    transition: .25s ease;
+}
+.m3-slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: var(--outline);
+    border-radius: 50%;
+    transition: .25s ease;
+}
+.m3-switch input:checked + .m3-slider {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+.m3-switch input:checked + .m3-slider:before {
+    transform: translateX(22px);
+    background-color: var(--on-primary);
+    width: 18px;
+    height: 18px;
+    bottom: 3px;
+    left: 3px;
+}
+
+.range-wrapper { margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+.range-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--on-surface-variant);
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--outline-variant);
+    border-radius: 6px;
+    outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--primary);
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.1s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+.m3-select, .m3-input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--font-fa);
+    font-size: 0.86rem;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-top: 4px;
+}
+.m3-select { cursor: pointer; }
+.m3-select:focus, .m3-input:focus { border-color: var(--primary); }
+
+.theme-swatches { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease;
+}
+.swatch:hover { transform: scale(1.15); }
+.swatch.selected { outline: 2px solid var(--primary); outline-offset: 2px; }

@@ -1,0 +1,59 @@
+@startuml
+!theme plain
+title ساختار مدل وضعیت مرکزی و زبان (AppStateModel & LanguageManager)
+
+class AppStateModel {
+    +int currentSurah
+    +int currentAyahIndex
+    +String playMode [single | surah | khatm]
+    +String qari
+    +String theme
+    +String uiLang [fa | en | ar]
+    +Boolean showTranslation
+    +Array<String> selectedTranslations
+    +String arabicFont
+    +String transFont
+    +int arabicSize
+    +int transSize
+    +float volume
+    +float playbackRate
+    +int brightness
+    +Boolean autoScroll
+    +int totalAyahsRead
+    +int downloadedBytes
+    +Bookmark lastReadBookmark
+    +subscribe(listener)
+    +setState(patch)
+}
+
+class LanguageManager {
+    +String currentLang
+    +t(key, params)
+    +formatNumber(value)
+    +applyDocumentLocale()
+}
+
+class Bookmark {
+    +int surah
+    +int ayah
+}
+
+class AyahData {
+    +int numberInSurah
+    +String text
+    +String audio
+    +Array<TranslationItem> translations
+}
+
+class TranslationItem {
+    +String id
+    +String translatorName
+    +String dir [rtl | ltr]
+    +String text
+}
+
+AppStateModel *-- Bookmark
+AppStateModel o-- AyahData
+AppStateModel ..> LanguageManager : sync uiLang
+AyahData *-- TranslationItem
+@enduml

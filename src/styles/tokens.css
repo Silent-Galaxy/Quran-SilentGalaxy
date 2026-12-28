@@ -1,0 +1,88 @@
+:root {
+    --primary: #1b6d45;
+    --on-primary: #ffffff;
+    --primary-container: #b4f1be;
+    --on-primary-container: #00210f;
+    --surface: #fbfdf8;
+    --surface-variant: #e1e4dc;
+    --on-surface: #191c19;
+    --on-surface-variant: #424940;
+    --outline: #727970;
+    --outline-variant: #c2c8bc;
+    --active-ayah-bg: rgba(27, 109, 69, 0.12);
+    --active-border: #1b6d45;
+    --elevation-1: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+    --elevation-2: 0 4px 12px rgba(0, 0, 0, 0.12);
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --font-ar: 'Amiri Quran', serif;
+    --font-trans: 'Vazirmatn', sans-serif;
+    --font-fa: 'Vazirmatn', 'Noto Sans Arabic', system-ui, sans-serif;
+    --arabic-size: 28px;
+    --trans-size: 16px;
+}
+
+/* تم‌های ۸ گانه Material 3 */
+[data-theme="emerald"] {
+    --primary: #006c4c;
+    --primary-container: #8bf7c7;
+    --on-primary-container: #002114;
+    --active-ayah-bg: rgba(0, 108, 76, 0.12);
+    --active-border: #006c4c;
+}
+
+[data-theme="navy"] {
+    --primary: #1a568c;
+    --primary-container: #d3e4ff;
+    --on-primary-container: #001c38;
+    --active-ayah-bg: rgba(26, 86, 140, 0.12);
+    --active-border: #1a568c;
+}
+
+[data-theme="gold"] {
+    --primary: #7b5800;
+    --primary-container: #ffdf9e;
+    --on-primary-container: #261900;
+    --active-ayah-bg: rgba(123, 88, 0, 0.12);
+    --active-border: #7b5800;
+}
+
+[data-theme="ruby"] {
+    --primary: #9b4050;
+    --primary-container: #ffd9de;
+    --on-primary-container: #3f0014;
+    --active-ayah-bg: rgba(155, 64, 80, 0.12);
+    --active-border: #9b4050;
+}
+
+[data-theme="violet"] {
+    --primary: #6750a4;
+    --primary-container: #eaddff;
+    --on-primary-container: #21005d;
+    --active-ayah-bg: rgba(103, 80, 164, 0.12);
+    --active-border: #6750a4;
+}
+
+[data-theme="teal"] {
+    --primary: #006972;
+    --primary-container: #8ef2ff;
+    --on-primary-container: #002023;
+    --active-ayah-bg: rgba(0, 105, 114, 0.12);
+    --active-border: #006972;
+}
+
+[data-theme="dark"] {
+    --surface: #111411;
+    --surface-variant: #1c241e;
+    --on-surface: #e4e7e2;
+    --on-surface-variant: #b0b8ad;
+    --outline: #8c9388;
+    --outline-variant: #343f36;
+    --primary: #85d89f;
+    --primary-container: #005232;
+    --on-primary: #003920;
+    --on-primary-container: #b4f1be;
+    --active-ayah-bg: rgba(133, 216, 159, 0.16);
+    --active-border: #85d89f;
+}

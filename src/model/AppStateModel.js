@@ -1,0 +1,105 @@
+import { DEFAULT_PREFERENCES } from './ConfigModel.js';
+import { STORAGE_KEYS } from './StorageModel.js';
+
+export class AppStateModel {
+    constructor(storage) {
+        this.storage = storage;
+        this.listeners = new Set();
+        this.state = this.hydrateState();
+    }
+
+    hydrateState() {
+        const d = DEFAULT_PREFERENCES;
+        const savedTrans = this.storage.getJson(STORAGE_KEYS.SELECTED_TRANS, d.selectedTranslations);
+        const validTrans = Array.isArray(savedTrans) && savedTrans.length > 0 ? savedTrans : [...d.selectedTranslations];
+
+        return {
+            currentSurah: this.storage.getNumber(STORAGE_KEYS.LAST_SURAH, d.currentSurah),
+            currentAyahIndex: 0,
+            surahsMeta: [],
+            currentAyahsData: [],
+            currentSurahMeta: null,
+            playMode: this.storage.get(STORAGE_KEYS.PLAY_MODE, d.playMode),
+            qari: this.storage.get(STORAGE_KEYS.QARI, d.qari),
+            theme: this.storage.get(STORAGE_KEYS.THEME, d.theme),
+            uiLang: this.storage.get(STORAGE_KEYS.UI_LANG, d.uiLang),
+            showTranslation: this.storage.getBoolean(STORAGE_KEYS.SHOW_TRANS, d.showTranslation),
+            selectedTranslations: validTrans,
+            arabicFont: this.storage.get(STORAGE_KEYS.AR_FONT, d.arabicFont),
+            transFont: this.storage.get(STORAGE_KEYS.TRANS_FONT, d.transFont),
+            arabicSize: this.storage.getNumber(STORAGE_KEYS.AR_SIZE, d.arabicSize),
+            transSize: this.storage.getNumber(STORAGE_KEYS.TRANS_SIZE, d.transSize),
+            volume: this.storage.getNumber(STORAGE_KEYS.VOLUME, d.volume),
+            playbackRate: this.storage.getNumber(STORAGE_KEYS.PLAYBACK_RATE, d.playbackRate),
+            brightness: this.storage.getNumber(STORAGE_KEYS.BRIGHTNESS, d.brightness),
+            autoScroll: this.storage.getBoolean(STORAGE_KEYS.AUTO_SCROLL, d.autoScroll),
+            totalAyahsRead: this.storage.getNumber(STORAGE_KEYS.READ_COUNT, 0),
+            downloadedBytes: this.storage.getNumber(STORAGE_KEYS.NETWORK_BYTES, 0),
+            appUsageSeconds: 0,
+            lastReadBookmark: this.storage.getJson(STORAGE_KEYS.BOOKMARK, { surah: 1, ayah: 1 })
+        };
+    }
+
+    get() {
+        return this.state;
+    }
+
+    subscribe(listener) {
+        this.listeners.add(listener);
+        return () => this.listeners.delete(listener);
+    }
+
+    setState(patch) {
+        this.state = { ...this.state, ...patch };
+        this.listeners.forEach((fn) => fn(this.state, patch));
+    }
+
+    setPreference(key, storageKey, value, isJson = false) {
+        this.setState({ [key]: value });
+        if (isJson) {
+            this.storage.setJson(storageKey, value);
+        } else {
+            this.storage.set(storageKey, value);
+        }
+    }
+
+    saveBookmark(surah, ayah) {
+        const bookmark = { surah, ayah };
+        this.setPreference('lastReadBookmark', STORAGE_KEYS.BOOKMARK, bookmark, true);
+    }
+
+    incrementAyahsRead() {
+        const nextCount = this.state.totalAyahsRead + 1;
+        this.setPreference('totalAyahsRead', STORAGE_KEYS.READ_COUNT, nextCount);
+        return nextCount;
+    }
+
+    addNetworkBytes(bytes) {
+        const nextBytes = this.state.downloadedBytes + Math.max(0, Number(bytes) || 0);
+        this.setPreference('downloadedBytes', STORAGE_KEYS.NETWORK_BYTES, nextBytes);
+        return nextBytes;
+    }
+
+    resetStats() {
+        this.setState({ totalAyahsRead: 0, downloadedBytes: 0, appUsageSeconds: 0 });
+        this.storage.set(STORAGE_KEYS.READ_COUNT, 0);
+        this.storage.set(STORAGE_KEYS.NETWORK_BYTES, 0);
+    }
+
+    resetFactoryPreferences() {
+        const d = DEFAULT_PREFERENCES;
+        this.setPreference('theme', STORAGE_KEYS.THEME, d.theme);
+        this.setPreference('brightness', STORAGE_KEYS.BRIGHTNESS, d.brightness);
+        this.setPreference('arabicFont', STORAGE_KEYS.AR_FONT, d.arabicFont);
+        this.setPreference('transFont', STORAGE_KEYS.TRANS_FONT, d.transFont);
+        this.setPreference('arabicSize', STORAGE_KEYS.AR_SIZE, d.arabicSize);
+        this.setPreference('transSize', STORAGE_KEYS.TRANS_SIZE, d.transSize);
+        this.setPreference('selectedTranslations', STORAGE_KEYS.SELECTED_TRANS, [...d.selectedTranslations], true);
+        this.setPreference('showTranslation', STORAGE_KEYS.SHOW_TRANS, d.showTranslation);
+        this.setPreference('qari', STORAGE_KEYS.QARI, d.qari);
+        this.setPreference('volume', STORAGE_KEYS.VOLUME, d.volume);
+        this.setPreference('playbackRate', STORAGE_KEYS.PLAYBACK_RATE, d.playbackRate);
+        this.setPreference('playMode', STORAGE_KEYS.PLAY_MODE, d.playMode);
+        this.setPreference('autoScroll', STORAGE_KEYS.AUTO_SCROLL, d.autoScroll);
+    }
+}

@@ -1,0 +1,72 @@
+import { AVAILABLE_QARIS } from '../model/ConfigModel.js';
+import { byId } from './DomHelpers.js';
+
+export class PlayerView {
+    constructor(languageManager) {
+        this.lang = languageManager;
+    }
+
+    setPlayMode(mode) {
+        ['single', 'surah', 'khatm'].forEach((m) => {
+            const btn = byId(`mode-${m}`);
+            if (btn) btn.classList.toggle('active', m === mode);
+        });
+    }
+
+    setPlayingState(isPlaying) {
+        const btn = byId('play-pause-btn');
+        if (!btn) return;
+        btn.innerHTML = isPlaying
+            ? '<i class="fa-solid fa-pause"></i>'
+            : '<i class="fa-solid fa-play"></i>';
+    }
+
+    setCurrentAyahLabel(ayahNumber) {
+        const label = byId('current-playing-ayah');
+        if (!label) return;
+        label.textContent = `${this.lang.t('ayahSingular')} ${this.lang.formatNumber(ayahNumber)}`;
+    }
+
+    setQariLabel(qariId) {
+        const label = byId('current-qari-name');
+        if (!label) return;
+        const found = AVAILABLE_QARIS.find((q) => q.id === qariId);
+        label.textContent = found ? found.short : qariId;
+    }
+
+    setPlaybackRate(rate) {
+        const btn = byId('playback-rate-btn');
+        if (!btn) return;
+        btn.textContent = `${rate}x`;
+    }
+
+    setAutoScroll(enabled) {
+        const btn = byId('auto-scroll-btn');
+        if (btn) btn.classList.toggle('active', Boolean(enabled));
+    }
+
+    updateVolumeUI(volume, isMuted) {
+        const slider = byId('volume-slider');
+        const percentLabel = byId('volume-percent');
+        const muteBtn = byId('mute-btn');
+
+        if (slider && !isMuted) {
+            slider.value = String(volume);
+        }
+
+        const effectiveVol = isMuted ? 0 : volume;
+        if (percentLabel) {
+            percentLabel.textContent = this.lang.formatPercent(effectiveVol);
+        }
+
+        if (muteBtn) {
+            if (effectiveVol === 0) {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark" style="color:#ef4444"></i>';
+            } else if (effectiveVol < 0.5) {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-low"></i>';
+            } else {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+            }
+        }
+    }
+}

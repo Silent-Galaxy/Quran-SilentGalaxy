@@ -1,0 +1,89 @@
+export class AudioEngineModel {
+    constructor(audioElement, handlers = {}) {
+        this.audio = audioElement;
+        this.handlers = handlers;
+        this.preloader = typeof Audio !== 'undefined' ? new Audio() : null;
+        this.bindEvents();
+    }
+
+    bindEvents() {
+        if (!this.audio) return;
+        this.audio.addEventListener('ended', () => {
+            this.handlers.onEnded?.();
+        });
+        this.audio.addEventListener('error', () => {
+            this.handlers.onError?.();
+        });
+    }
+
+    isPaused() {
+        return this.audio ? this.audio.paused : true;
+    }
+
+    hasSource() {
+        return Boolean(this.audio && this.audio.src);
+    }
+
+    setVolume(vol) {
+        if (!this.audio) return;
+        const clamped = Math.min(1, Math.max(0, Number(vol) || 0));
+        this.audio.volume = clamped;
+        this.audio.muted = clamped === 0;
+    }
+
+    toggleMute() {
+        if (!this.audio) return false;
+        this.audio.muted = !this.audio.muted;
+        return this.audio.muted;
+    }
+
+    isMuted() {
+        return this.audio ? this.audio.muted : false;
+    }
+
+    getVolume() {
+        return this.audio ? this.audio.volume : 1;
+    }
+
+    setPlaybackRate(rate) {
+        if (!this.audio) return;
+        this.audio.playbackRate = Number(rate) || 1;
+    }
+
+    async playUrl(url, volume = 1, rate = 1) {
+        if (!this.audio || !url) return false;
+        this.audio.src = url;
+        this.setVolume(volume);
+        this.setPlaybackRate(rate);
+        return this.resume();
+    }
+
+    async resume() {
+        if (!this.audio) return false;
+        try {
+            await this.audio.play();
+            return true;
+        } catch (err) {
+            if (err?.name !== 'AbortError') {
+                this.handlers.onError?.();
+            }
+            return false;
+        }
+    }
+
+    pause() {
+        if (this.audio) this.audio.pause();
+    }
+
+    stop() {
+        if (!this.audio) return;
+        this.audio.pause();
+        this.audio.currentTime = 0;
+    }
+
+    preload(url) {
+        if (!this.preloader || !url) return;
+        this.preloader.preload = 'auto';
+        this.preloader.src = url;
+    }
+}

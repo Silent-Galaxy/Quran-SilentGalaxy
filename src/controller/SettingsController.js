@@ -1,0 +1,113 @@
+import { STORAGE_KEYS } from '../model/StorageModel.js';
+import { showToast } from '../view/DomHelpers.js';
+
+export class SettingsController {
+    constructor({ stateModel, settingsView, surahView, playerView, drawerView, statsView, lang, surahController }) {
+        this.state = stateModel;
+        this.settingsView = settingsView;
+        this.surahView = surahView;
+        this.playerView = playerView;
+        this.drawerView = drawerView;
+        this.statsView = statsView;
+        this.lang = lang;
+        this.surahController = surahController;
+    }
+
+    init() {
+        this.settingsView.renderShell();
+        this.settingsView.syncInputs(this.state.get());
+    }
+
+    refreshLocalizedViews() {
+        const st = this.state.get();
+        this.lang.applyDocumentLocale();
+        this.settingsView.renderShell();
+        this.settingsView.syncInputs(st);
+        this.statsView.renderShell();
+        this.statsView.updateAll(st, this.surahController.api.getCacheCount());
+        this.drawerView.renderSurahList(st.surahsMeta, st.currentSurah);
+        this.surahController.renderCurrentSurah();
+        this.playerView.setQariLabel(st.qari);
+        this.playerView.setCurrentAyahLabel(st.currentAyahsData[st.currentAyahIndex]?.numberInSurah || 1);
+        this.playerView.updateVolumeUI(st.volume, false);
+    }
+
+    setUiLanguage(langCode) {
+        if (!this.lang.setLocale(langCode)) return;
+        this.state.setPreference('uiLang', STORAGE_KEYS.UI_LANG, langCode);
+        this.refreshLocalizedViews();
+    }
+
+    toggleTranslation(id, isChecked) {
+        const st = this.state.get();
+        let next = [...st.selectedTranslations];
+
+        if (isChecked) {
+            if (!next.includes(id)) next.push(id);
+        } else {
+            if (next.length <= 1) {
+                showToast(this.lang.t('toastMinTranslation'), 'error');
+                this.settingsView.renderTranslationCheckboxes(st.selectedTranslations);
+                return;
+            }
+            next = next.filter((item) => item !== id);
+        }
+
+        this.state.setPreference('selectedTranslations', STORAGE_KEYS.SELECTED_TRANS, next, true);
+        this.settingsView.renderTranslationCheckboxes(next);
+        this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex);
+    }
+
+    toggleTranslationVisibility(show) {
+        this.state.setPreference('showTranslation', STORAGE_KEYS.SHOW_TRANS, show);
+        this.surahView.setTranslationVisibility(show);
+    }
+
+    setArabicFont(fontFamily) {
+        this.state.setPreference('arabicFont', STORAGE_KEYS.AR_FONT, fontFamily);
+        this.settingsView.applyTypography(this.state.get());
+    }
+
+    setTransFont(fontFamily) {
+        this.state.setPreference('transFont', STORAGE_KEYS.TRANS_FONT, fontFamily);
+        this.settingsView.applyTypography(this.state.get());
+    }
+
+    setFontSize(type, size) {
+        const num = Number(size);
+        if (type === 'ar') {
+            this.state.setPreference('arabicSize', STORAGE_KEYS.AR_SIZE, num);
+        } else {
+            this.state.setPreference('transSize', STORAGE_KEYS.TRANS_SIZE, num);
+        }
+        this.settingsView.applyTypography(this.state.get());
+    }
+
+    setQari(qariId) {
+        const st = this.state.get();
+        this.state.setPreference('qari', STORAGE_KEYS.QARI, qariId);
+        this.playerView.setQariLabel(qariId);
+        this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex);
+    }
+
+    setBrightness(val) {
+        const num = Number(val);
+        this.state.setPreference('brightness', STORAGE_KEYS.BRIGHTNESS, num);
+        this.settingsView.applyBrightness(num);
+    }
+
+    setTheme(themeName) {
+        this.state.setPreference('theme', STORAGE_KEYS.THEME, themeName);
+        this.settingsView.applyTheme(themeName);
+    }
+
+    resetFactory(playerController) {
+        this.state.resetFactoryPreferences();
+        const st = this.state.get();
+        this.settingsView.syncInputs(st);
+        this.surahView.setTranslationVisibility(st.showTranslation);
+        playerController.init();
+        this.surahController.loadSurah(st.currentSurah, st.currentAyahIndex);
+        showToast(this.lang.t('toastResetDone'), 'success');
+    }
+}

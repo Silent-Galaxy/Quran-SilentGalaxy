@@ -1,0 +1,39 @@
+@startuml
+!theme cerulean
+title سلسله‌مراتب کامپوننت‌های رابط کاربری (View Layer)
+
+package "نمای اصلی (index.html Shell)" {
+    [Brightness Overlay]
+    [Toast Snackbar Container]
+
+    package "Header" {
+        [دکمه فهرست سوره‌ها]
+        [عنوان سوره جاری]
+        [دکمه آمار]
+        [دکمه تنظیمات]
+    }
+
+    package "SurahView (کانتینر مطالعه)" {
+        [نوار ناوبری سریع (قبلی / بعدی / آخرین قرائت)]
+        [بنر مشخصات سوره (مکی/مدنی، آیات، جزء)]
+        folder "کارت‌های آیه (DocumentFragment)" {
+            [هدر کارت (شماره، پخش، کپی، دانلود)]
+            [متن عربی با علائم رنگی TajweedParser]
+            [کانتینر مقایسه ترجمه‌ها]
+        }
+    }
+
+    package "PlayerView (پلیر شناور)" {
+        [سلکتور مود پخش (تک‌آیه / سوره / ختم)]
+        [دکمه سرعت پخش (0.75x..1.5x) و ولوم]
+        [کنترل‌های جابه‌جایی و Play/Pause]
+        [دانلود کل سوره و سوییچ Auto-Scroll]
+    }
+}
+
+package "کشو و مودال‌ها (Lazy Hydrated Views)" {
+    [DrawerView: فهرست ۱۱۴ سوره + جستجوی نرمال‌سازی‌شده]
+    [SettingsView: زبان UI، ترجمه‌ها، قلم، قاری، نور، ۸ تم]
+    [StatsView: زمان مطالعه، ترافیک، آیات، وضعیت کش]
+}
+@enduml
